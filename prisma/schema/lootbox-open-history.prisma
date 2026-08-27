@@ -1,0 +1,38 @@
+model LootboxOpenHistory {
+  id     String  @id @default(uuid()) @map("id") @db.Uuid()
+  isSold Boolean @default(false) @map("is_sold")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  ticketResult Int     @map("ticketResult")
+  productPrice Decimal @map("price") @db.Decimal(10, 2)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(references: [id], fields: [userId], onUpdate: Cascade, onDelete: Cascade)
+
+  lootboxId      String @map("lootbox_id") @db.Uuid()
+  lootboxVersion Int    @default(1) @map("lootbox_version")
+
+  storeProductId String       @map("store_product_id") @db.Uuid()
+  storeProduct   StoreProduct @relation(fields: [storeProductId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  inventoryItemId String        @unique @map("inventory_item_id") @db.Uuid()
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  transactionId String      @unique @map("transaction_id") @db.Uuid()
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  lootboxIdentity LootboxIdentity @relation(fields: [lootboxId, lootboxVersion], references: [lootboxId, lootboxVersion], onUpdate: Cascade, onDelete: Cascade)
+  lootboxItem     LootboxItem     @relation(fields: [lootboxId, lootboxVersion, storeProductId], references: [lootboxId, lootboxVersion, storeProductId], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([createdAt], type: BTree, name: "lootbox_open_histories:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "lootbox_open_histories:updated_at:btree")
+  @@index([productPrice], type: BTree, name: "lootbox_open_histories:product_price:btree")
+  @@index([userId], type: BTree, name: "lootbox_open_histories:user_id:btree")
+  @@index([lootboxId], type: BTree, name: "lootbox_open_histories:lootbox_id:btree")
+  @@index([lootboxVersion], type: BTree, name: "lootbox_open_histories:lootbox_version:btree")
+  @@index([storeProductId], type: BTree, name: "lootbox_open_histories:store_product_id:btree")
+  @@index([isSold], type: BTree, name: "lootbox_open_histories:is_sold:btree")
+  @@map("lootbox_open_histories")
+}

@@ -1,0 +1,21 @@
+model LiveStreamBan {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  liveStreamId String     @map("live_stream_id") @db.Uuid()
+  liveStream   LiveStream @relation(fields: [liveStreamId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  bannedUntil DateTime @map("banned_until")
+
+  @@index([createdAt], type: BTree, name: "live_streams_bans:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams_bans:updated_at:btree")
+  @@index([liveStreamId], type: BTree, name: "live_streams_bans:live_stream_id:btree")
+  @@index([userId], type: BTree, name: "live_streams_bans:user_id:btree")
+  @@index([bannedUntil], type: BTree, name: "live_streams_bans:banned_until:btree")
+  @@map("live_streams_bans")
+}

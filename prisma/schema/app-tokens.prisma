@@ -1,0 +1,23 @@
+model AppTokens {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  provider ProviderEnum @map("provider")
+
+  rateLimit Int @default(0) @map("rate_limit")
+  rateSpent Int @default(0) @map("rate_spent")
+
+  accessToken    String   @map("access_token")
+  tokenExpiresAt DateTime @map("token_expires_at")
+
+  @@unique([provider])
+  @@index([createdAt], type: BTree, name: "app_tokens:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "app_tokens:updated_at:btree")
+  @@index([tokenExpiresAt], type: BTree, name: "app_tokens:token_expires_at:btree")
+  @@index([provider], name: "app_tokens:provider:btree")
+  @@index([rateLimit], name: "app_tokens:rate_limit:btree")
+  @@index([rateSpent], name: "app_tokens:rate_spent:btree")
+  @@map("app_tokens")
+}

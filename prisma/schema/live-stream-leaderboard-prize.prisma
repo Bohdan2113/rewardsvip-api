@@ -1,0 +1,25 @@
+model LiveStreamLeaderboardPrize {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  leaderboardId String                @map("leaderboard_id") @db.Uuid()
+  leaderboard   LiveStreamLeaderboard @relation(fields: [leaderboardId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  order Int      @map("order")
+  cash  Decimal? @map("cash")
+
+  record LiveStreamLeaderboardRecord?
+
+  @@id([leaderboardId, order])
+  @@index([createdAt(sort: Asc)], type: BTree, name: "live_streams_leaderboards_prizes:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "live_streams_leaderboards_prizes:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "live_streams_leaderboards_prizes:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "live_streams_leaderboards_prizes:updated_at:desc_btree")
+  @@index([leaderboardId(sort: Asc)], name: "live_streams_leaderboards_prizes:leaderboard_id:asc_btree")
+  @@index([leaderboardId(sort: Desc)], name: "live_streams_leaderboards_prizes:leaderboard_id:desc_btree")
+  @@index([order(sort: Asc)], name: "live_streams_leaderboards_prizes:order:asc_btree")
+  @@index([order(sort: Desc)], name: "live_streams_leaderboards_prizes:order:desc_btree")
+  @@index([cash(sort: Asc)], name: "live_streams_leaderboards_prizes:cash:asc_btree")
+  @@index([cash(sort: Desc)], name: "live_streams_leaderboards_prizes:cash:desc_btree")
+  @@map("live_streams_leaderboards_prizes")
+}

@@ -1,0 +1,36 @@
+enum SupportTicketMessageRole {
+  INITIATOR
+  RESPONDER
+}
+
+model SupportTicketMessage {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  ticketId String        @map("ticket_id") @db.Uuid()
+  ticket   SupportTicket @relation(references: [id], fields: [ticketId], onUpdate: Cascade, onDelete: Cascade)
+
+  senderId String @map("sender_id") @db.Uuid()
+  sender   User   @relation(references: [id], fields: [senderId], onUpdate: Cascade, onDelete: Cascade)
+
+  message  String  @map("message")
+  imageUrl String? @map("image_url")
+
+  repliedMessageId String?                @map("replied_message_id") @db.Uuid()
+  repliedMessage   SupportTicketMessage?  @relation("message_replies", fields: [repliedMessageId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  replies          SupportTicketMessage[] @relation("message_replies")
+
+  isRead Boolean                  @default(false) @map("is_read")
+  role   SupportTicketMessageRole @map("role")
+
+  @@index([repliedMessageId], type: BTree, name: "support_tickets_messages:replied_message_id:btree")
+  @@index([createdAt], type: BTree, name: "support_tickets_messages:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "support_tickets_messages:updated_at:btree")
+  @@index([senderId], type: BTree, name: "support_tickets_messages:sender_id:btree")
+  @@index([ticketId], type: BTree, name: "support_tickets_messages:ticket_id:btree")
+  @@index([message(ops: raw("gin_trgm_ops"))], type: Gin, name: "support_tickets_messages:message:gin")
+  @@index([isRead], type: BTree, name: "support_tickets_messages:is_read:btree")
+  @@map("support_tickets_messages")
+}

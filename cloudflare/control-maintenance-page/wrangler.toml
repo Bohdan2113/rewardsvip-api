@@ -1,0 +1,24 @@
+# Top-level configuration applies to all environments unless overridden
+name = "maintenance-page"
+workers_dev = true # Controls behavior for `wrangler dev`
+compatibility_date = "2024-10-24"
+main = "worker_maintenance_page.js"
+
+# NOTE: Secrets like CF_API_TOKEN are NOT defined here.
+# Use `wrangler secret put <SECRET_NAME> --env <environment>` to set them securel or manualy
+
+[env.prod]
+name = "prod-rewards-vip-maintenance-control-page" # Replace with your production worker name
+[env.prod.vars]
+CF_ZONE_ID = "e79487509a641f14e8fde3e6f21c58f4" # Replace with your production Zone ID
+CF_ROUTE_ID = "8269eebf6c134e539ccf0ff0326d5696" # Replace with your production Route ID to toggle
+CF_MAIN_WORKER_NAME = "fe-rewards-vip-prod" # Replace with production main worker script name
+CF_MAINTENANCE_WORKER_NAME = "maintance-page-rewards-vip-prod" # Should match the name above
+
+[env.stage]
+name = "stage-rewards-vip-maintenance-control-page" # Replace with your staging worker name
+[env.stage.vars]
+CF_ZONE_ID = "4c6fea19b7f57947036bea88bbca76a4" # Replace with your staging Zone ID
+CF_ROUTE_ID = "1e57c59cd36243eeaaf21991933595b3" # Replace with your staging Route ID to toggle
+CF_MAIN_WORKER_NAME = "fe-rewards-vip-stage" # Replace with staging main worker script name
+CF_MAINTENANCE_WORKER_NAME = "maintance-page-rewards-vip-stage" # Should match the name above

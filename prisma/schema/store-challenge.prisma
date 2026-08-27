@@ -1,0 +1,58 @@
+enum StoreChallengeStatus {
+  DRAFT
+  ACTIVE
+}
+
+enum StoreChallengeType {
+  QUEST
+  BOUNTY
+  CHALLENGE
+}
+
+model StoreChallenge {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  targetDuration  Int                  @default(0) @map("target_duration")
+  targetAmount    Decimal              @default(0) @map("target_amount")
+  targetLevel     Int?                 @default(0) @map("target_level")
+  targetActionUrl String?              @map("target_action_url")
+  target          String?              @map("target")
+  rewardAmount    Decimal              @default(0.0) @map("reward_amount")
+  cashBonus       Decimal?             @map("cash_bonus")
+  title           String?              @map("title")
+  description     String?              @map("description")
+  status          StoreChallengeStatus @default(DRAFT) @map("status")
+  isChain         Boolean              @default(false) @map("is_chain")
+  isDeleted       Boolean              @default(false) @map("is_deleted")
+  type            StoreChallengeType   @default(CHALLENGE) @map("type")
+  primaryColor    String?              @map("primary_color")
+  gradientColor   String?              @map("gradient_color")
+  imgUrl          String?              @map("img_url")
+
+  challengeTemplateId     String                    @map("task_template_id") @db.Uuid()
+  challengeTemplate       ChallengeTemplate         @relation(fields: [challengeTemplateId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  storeId                 String                    @map("store_id") @db.Uuid()
+  store                   Store                     @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  achievementsId          String?                   @map("achievements_id") @db.Uuid()
+  achievements            Achievement?              @relation(fields: [achievementsId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  userChallenges          UserChallengeProgress[]
+  challengeChainChallenge ChallengeChainChallenge[] @relation("challenge")
+  settings                ChallengeSettings?
+  meta                    ChallengeMeta?
+  notifications           Notification[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, name: "store_challenges:title:gin_trgm")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "store_challenges:description:gin_trgm")
+  @@index([storeId], type: BTree, name: "store_challenges:store_id:btree")
+  @@index([type], type: BTree, name: "store_challenges:type:btree")
+  @@index([status], type: BTree, name: "store_challenges:status:btree")
+  @@index([achievementsId], type: BTree, name: "store_challenges:achievements_id:btree")
+  @@index([challengeTemplateId], type: BTree, name: "store_challenges:task_template_id:btree")
+  @@index([createdAt], type: BTree, name: "store_challenges:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "store_challenges:updated_at:btree")
+  @@index([storeId, challengeTemplateId], type: BTree, name: "store_challenges:store_id_task_template_id:btree")
+  @@map("store_challenges")
+}

@@ -1,0 +1,27 @@
+model ChallengeMeta {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  lastComplete DateTime @default(now()) @map("last_complete")
+  claimCount   Int      @default(0) @map("claim_count")
+
+  chainId String?         @map("chain_id") @db.Uuid()
+  chain   ChallengeChain? @relation(references: [id], fields: [chainId], onUpdate: Cascade, onDelete: Cascade)
+
+  storeChallengeId String?         @unique @map("store_challenge_id") @db.Uuid()
+  storeChallenge   StoreChallenge? @relation(references: [id], fields: [storeChallengeId], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String? @map("user_id") @db.Uuid()
+  user   User?   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@unique([chainId, userId])
+  @@index([lastComplete], type: BTree, name: "challenge_meta:last_complete:btree")
+  @@index([chainId], type: BTree, name: "challenge_meta:chain_id:btree")
+  @@index([storeChallengeId], type: BTree, name: "challenge_meta:store_challenge_id:btree")
+  @@index([userId], type: BTree, name: "challenge_meta:user_id:btree")
+  @@index([createdAt], type: BTree, name: "challenge_meta:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "challenge_meta:updated_at:btree")
+  @@map("challenge_meta")
+}

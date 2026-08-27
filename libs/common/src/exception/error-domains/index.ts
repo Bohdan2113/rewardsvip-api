@@ -1,0 +1,15 @@
+export { AuthErrorCodes } from './auth-errors.domain';
+export { CreatorErrorCodes } from './creator-errors.domain';
+export { EventErrorCodes } from './event-errors.domain';
+export { FaqErrorCodes } from './faq-errors.domain';
+export { InventoryErrorCodes } from './inventory-errors.domain';
+export { LeaderboardsErrorCodes } from './leaderboards-errors.domain';
+export { LiveStreamsErrorCodes } from './live-stream.domain';
+export { LootboxesErrorCodes } from './lootboxes-errors.domain';
+export { PaymentErrorCodes } from './payment-errors.domain';
+export { RoleErrorCodes } from './role-errors.domain';
+export { SubscriptionRefferalErrorCodes } from './subscription-refferal.domain';
+export { SupportTicketErrorCodes } from './support-ticket-errors.domain';
+export { SystemErrorCodes } from './system-errors.domain';
+export { UserErrorCodes } from './user-errors.domain';
+export { WagersErrorCodes } from './wagers-errors.domain';

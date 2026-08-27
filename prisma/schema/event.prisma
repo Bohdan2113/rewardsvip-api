@@ -1,0 +1,41 @@
+enum EventType {
+  TOURNAMENT
+  STREAM
+  RAFFLE
+}
+
+model Event {
+  id   String    @id @default(uuid()) @map("id") @db.Uuid()
+  type EventType
+
+  title       String @map("title")
+  description String @map("description")
+
+  imageUrl String?       @map("image_url")
+  platform ProviderEnum? @map("provider")
+
+  isDeleted Boolean @default(false) @map("is_deleted")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  startingAt DateTime @map("starting_at")
+  endingAt   DateTime @map("ending_at")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(references: [id], fields: [userId], onUpdate: Cascade, onDelete: Cascade)
+
+  notifications Notification[]
+
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, name: "events:title:gin")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "events:description:gin")
+  @@index([type], type: BTree, name: "events:type:btree")
+  @@index([platform], type: BTree, name: "events:platform:btree")
+  @@index([createdAt], type: BTree, name: "events:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "events:updated_at:btree")
+  @@index([startingAt], type: BTree, name: "events:starting_at:btree")
+  @@index([endingAt], type: BTree, name: "events:ending_at:btree")
+  @@index([userId], type: BTree, name: "events:user_id:btree")
+  @@index([isDeleted], type: BTree, name: "events:is_deleted:btree")
+  @@map("events")
+}

@@ -1,0 +1,34 @@
+enum NotificationEmailedType {
+  SYS_NEW_LOGIN
+  SYS_2FA_ENABLED
+  SYS_2FA_DISABLED
+  SYS_PASSWORD_CHANGED
+  RAFFLE_WON
+  LEADERBOARD_PLACEMENT
+  STORE_PURCHASE_CONFIRMED
+  SUPPORT_TICKET_NEW
+  SUPPORT_TICKET_ASSIGNED
+  LIVE_STREAM_STARTED
+  CREATOR_REF_CANDIDATE_ACCEPTED
+  CHALLENGE_WAGER_CAN_REWARD
+  CHALLENGE_CAN_REWARD
+}
+
+model NotificationUnsubscribe {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  type NotificationEmailedType @map("type")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([type, userId])
+  @@index([userId], type: BTree, name: "notifications_unsubscribes:user_id:btree")
+  @@index([type], type: BTree, name: "notifications_unsubscribes:type:btree")
+  @@index([createdAt], type: BTree, name: "notifications_unsubscribes:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "notifications_unsubscribes:updated_at:btree")
+  @@map("notifications_unsubscribes")
+}

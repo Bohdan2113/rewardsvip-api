@@ -1,0 +1,56 @@
+enum StaffPermission {
+  LIVE_STREAMS_MANAGEMENT
+  LEADERBOARDS_MANAGEMENT
+  ACHIEVEMENTS_MANAGEMENT
+  INVENTORIES_MANAGEMENT
+  CONNECTIONS_MANAGEMENT
+  CHALLENGES_MANAGEMENT
+  DASHBOARDS_MANAGEMENT
+  REFERRALS_MANAGEMENT
+  LOOTBOXES_MANAGEMENT
+  SETTINGS_MANAGEMENT
+  RAFFLES_MANAGEMENT
+  TICKETS_MANAGEMENT
+  WALLETS_MANAGEMENT
+  STORES_MANAGEMENT
+  ORDERS_MANAGEMENT
+  EVENTS_MANAGEMENT
+  OFFERS_MANAGEMENT
+  STAFFS_MANAGEMENT
+  WAGERS_MANAGEMENT
+  USERS_MANAGEMENT
+  FAQS_MANAGEMENT
+}
+
+enum StaffStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Staff {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at")
+  lastLoginAt DateTime @default(now()) @map("last_login_at")
+
+  permissions StaffPermission[] @default([]) @map("permissions")
+  status      StaffStatus       @default(ACTIVE) @map("status")
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation(name: "staffs_creator", fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  memberId String @map("member_id") @db.Uuid()
+  member   User   @relation(name: "staffs_member", fields: [memberId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userNotes              UserNote[]
+  supportTicketsAssigned SupportTicket[] @relation(name: "support_tickets_assigned")
+
+  @@unique([creatorId, memberId])
+  @@index([createdAt], type: BTree, name: "staffs:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "staffs:updated_at:btree")
+  @@index([creatorId], type: BTree, name: "staffs:creator_id:btree")
+  @@index([memberId], type: BTree, name: "staffs:member_id:btree")
+  @@index([lastLoginAt], type: BTree, name: "staffs:last_login_at:btree")
+  @@map("staffs")
+}

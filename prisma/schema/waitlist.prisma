@@ -1,0 +1,30 @@
+enum WaitlistStatus {
+  NEW
+  REJECTED
+  APPROVE
+}
+
+model Waitlist {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  status WaitlistStatus @default(NEW) @map("status")
+
+  kickUsername    String? @map("kick_username")
+  twitchUsername  String? @map("twitch_username")
+  youtubeUsername String? @map("youtube_username")
+
+  @@index([createdAt], type: BTree, name: "waitlist:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "waitlist:updated_at:btree")
+  @@index([status], type: BTree, name: "waitlist:status:btree")
+  @@index([userId], type: BTree, name: "waitlist:user_id:btree")
+  @@index([kickUsername(ops: raw("gin_trgm_ops"))], type: Gin, name: "waitlist:kick_username:gin")
+  @@index([twitchUsername(ops: raw("gin_trgm_ops"))], type: Gin, name: "waitlist:twitch_username:gin")
+  @@index([youtubeUsername(ops: raw("gin_trgm_ops"))], type: Gin, name: "waitlist:youtube_username:gin")
+  @@map("waitlist")
+}

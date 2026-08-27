@@ -1,0 +1,31 @@
+enum FaqType {
+  GENERAL
+  FAUX
+  RAFFLES
+  REWARDS
+  BONUS_HUNT
+}
+
+model Faq {
+  id        String   @id @default(uuid()) @map("id") @db.Uuid()
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  title String @map("title")
+  text  String @map("text")
+
+  type  FaqType @map("type")
+  order Int     @map("order")
+
+  creatorId String? @map("creator_id") @db.Uuid()
+  creator   User?   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([order], type: BTree, name: "faqs:order:btree")
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, name: "faqs:title:gin_trgm")
+  @@index([text(ops: raw("gin_trgm_ops"))], type: Gin, name: "faqs:text:gin_trgm")
+  @@index([type], type: BTree, name: "faqs:type:btree")
+  @@index([createdAt], type: BTree, name: "faqs:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "faqs:updated_at:btree")
+  @@index([creatorId], type: BTree, name: "faqs:creator_id:btree")
+  @@map("faqs")
+}

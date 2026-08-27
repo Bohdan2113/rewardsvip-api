@@ -1,0 +1,3 @@
+export enum QueueName {
+  SENDGRID_EMAIL_QUEUE = 'SENDGRID_EMAIL_QUEUE',
+}

@@ -1,0 +1,14 @@
+/*
+  Warnings:
+
+  - The values [CHALLENGE_WAGER_CAN_REWARD] on the enum `NotificationType` will be removed. If these variants are still used in the database, this will fail.
+
+*/
+-- AlterEnum
+BEGIN;
+CREATE TYPE "NotificationType_new" AS ENUM ('SYS_NEW_LOGIN', 'SYS_PASSWORD_CHANGED', 'SYS_EMAIL_CHANGED', 'SYS_2FA_ENABLED', 'SYS_2FA_DISABLED', 'STREAM_ONLINE', 'EVENT_NEW', 'EVENT_UPDATED', 'CHALLENGE_NEW', 'CHALLENGE_COMPLETE', 'CHALLENGE_DECLINE', 'CHALLENGE_CAN_REWARD', 'RAFFLE_NEW', 'RAFFLE_WON', 'RAFFLE_RESULT_POSTED', 'LEADERBOARD_NEW', 'LEADERBOARD_PLACEMENT', 'STORE_ITEM_AVAILABLE', 'STORE_PURCHASE_CONFIRMED', 'STORE_FULFILLMENT_UPDATE', 'CASE_NEW', 'CREATOR_REF_CANDIDATE_ACCEPTED', 'ADMIN_CUSTOM_DOMAIN_DNS_ISSUE', 'EXCLUSIVE_OFFERS_NEW', 'SUPPORT_TICKET_NEW', 'SUPPORT_TICKET_ASSIGNED', 'LIVE_STREAM_STARTED');
+ALTER TABLE "notifications" ALTER COLUMN "type" TYPE "NotificationType_new" USING ("type"::text::"NotificationType_new");
+ALTER TYPE "NotificationType" RENAME TO "NotificationType_old";
+ALTER TYPE "NotificationType_new" RENAME TO "NotificationType";
+DROP TYPE "public"."NotificationType_old";
+COMMIT;

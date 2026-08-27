@@ -1,0 +1,22 @@
+model ChallengeChain {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  status StoreChallengeStatus @default(DRAFT) @map("status")
+  type   WalletType           @default(GENERAL) @map("type")
+
+  storeId String @map("store_id") @db.Uuid()
+  store   Store  @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  challenges ChallengeChainChallenge[] @relation("chain")
+  settings   ChallengeSettings?
+  meta       ChallengeMeta[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([type], type: BTree, name: "challenge_chains:type:btree")
+  @@index([storeId], type: BTree, name: "challenge_chains:storeId:btree")
+  @@index([createdAt], type: BTree, name: "challenge_chains:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "challenge_chains:updated_at:btree")
+  @@map("challenge_chains")
+}

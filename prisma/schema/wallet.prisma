@@ -1,0 +1,34 @@
+enum WalletType {
+  USD
+  GENERAL
+  STREAMER
+  TIME_BASED
+  WAGER
+}
+
+model Wallet {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  type    WalletType @map("type")
+  balance Decimal    @default(0.0) @map("balance")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  storeId String @map("store_id") @db.Uuid()
+  store   Store  @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userChallengeProgress UserChallengeProgress[]
+  transactions          Transaction[]
+
+  @@unique([userId, storeId, type])
+  @@index([type], type: BTree, name: "wallets:type:btree")
+  @@index([createdAt], type: BTree, name: "wallets:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "wallets:updated_at:btree")
+  @@index([userId], type: BTree, name: "wallets:user_id:btree")
+  @@index([storeId], type: BTree, name: "wallets:store_id:btree")
+  @@map("wallets")
+}

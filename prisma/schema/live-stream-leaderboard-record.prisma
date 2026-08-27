@@ -1,0 +1,38 @@
+model LiveStreamLeaderboardRecord {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  order                  Int      @map("order")
+  orderPrevious          Int?     @map("order_previous")
+  orderPreviousUpdatedAt DateTime @default(now()) @map("order_previous_updated_at")
+
+  username       String? @map("username")
+  points         Decimal @default(0) @map("points")
+  pointsPrevious Decimal @default(0) @map("points_previous")
+
+  leaderboardId String                @map("leaderboard_id") @db.Uuid()
+  leaderboard   LiveStreamLeaderboard @relation(fields: [leaderboardId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String? @map("user_id") @db.Uuid()
+  user   User?   @relation(references: [id], fields: [userId], onUpdate: Cascade, onDelete: Cascade)
+
+  prizeAddress     String?                 @map("prize_address")
+  prizeTransaction String?                 @map("prize_transaction")
+  statusPayment    CashRewardPaymentStatus @default(PENDING) @map("status_payment")
+
+  prize LiveStreamLeaderboardPrize @relation(fields: [leaderboardId, order], references: [leaderboardId, order], onUpdate: Cascade, onDelete: Cascade)
+
+  supportTicketId String?        @unique @map("support_ticket_id") @db.Uuid()
+  supportTicket   SupportTicket? @relation(references: [id], fields: [supportTicketId], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([leaderboardId, order])
+  @@unique([leaderboardId, userId])
+  @@index([createdAt], type: BTree, name: "live_streams_leaderboards_records:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams_leaderboards_records:updated_at:btree")
+  @@index([statusPayment], type: BTree, name: "live_streams_leaderboards_records:status_payment:btree")
+  @@index([leaderboardId], type: BTree, name: "live_streams_leaderboards_records:leaderboard_id:btree")
+  @@index([order], type: BTree, name: "live_streams_leaderboards_records:order:btree")
+  @@map("live_streams_leaderboards_records")
+}

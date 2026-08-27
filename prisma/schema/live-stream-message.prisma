@@ -1,0 +1,47 @@
+enum LiveStreamMessageProvider {
+  KICK
+  TWITCH
+  INTERNAL
+}
+
+enum LiveStreamMessageSuspense {
+  KICK
+  TWITCH
+  INTERNAL
+}
+
+model LiveStreamMessage {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  isPinned   Boolean @default(false) @map("is_pinned")
+  isStreamer Boolean @default(false) @map("is_streamer")
+
+  externalId     String? @map("external_id")
+  externalSender String? @map("external_sender")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation("live_stream_messages_as_creator", fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  liveStreamId String     @map("live_stream_id") @db.Uuid()
+  liveStream   LiveStream @relation(fields: [liveStreamId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  senderId String? @map("sender_id") @db.Uuid()
+  sender   User?   @relation(fields: [senderId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  provider LiveStreamMessageProvider @map("provider")
+  message  String                    @map("message")
+
+  level LiveStreamUserLevel? @relation(fields: [senderId, creatorId], references: [userId, creatorId], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([createdAt], type: BTree, name: "live_streams_messages:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams_messages:updated_at:btree")
+  @@index([liveStreamId], type: BTree, name: "live_streams_messages:live_stream_id:btree")
+  @@index([provider], type: BTree, name: "live_streams_messages:provider:btree")
+  @@index([senderId], type: BTree, name: "live_streams_messages:sender_id:btree")
+  @@index([creatorId], type: BTree, name: "live_streams_messages:creator_id:btree")
+  @@index([isPinned], type: BTree, name: "live_streams_messages:is_pinned:btree")
+  @@map("live_streams_messages")
+}

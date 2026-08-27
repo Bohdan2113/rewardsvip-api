@@ -1,0 +1,16 @@
+UPDATE "public"."users" SET "admin_permissions" = ARRAY[]::"public"."AdminPermission"[];
+
+-- AlterEnum
+BEGIN;
+CREATE TYPE "AdminPermission_new" AS ENUM ('LEADERBOARDS_MANAGEMENT', 'DASHBOARDS_MANAGEMENT', 'CHALLENGES_MANGAMENT', 'CREATORS_MANAGEMENT', 'RAFFLES_MANAGEMENT', 'STORES_MANAGEMENTS', 'TICKETS_MANAGEMENT', 'OFFERS_MANAGEMENT', 'ADMINS_MANAGEMENT', 'USERS_MANAGEMENT', 'FAQS_MANAGEMENT');
+ALTER TABLE "users" ALTER COLUMN "admin_permissions" TYPE "AdminPermission_new"[] USING ("admin_permissions"::text::"AdminPermission_new"[]);
+ALTER TYPE "AdminPermission" RENAME TO "AdminPermission_old";
+ALTER TYPE "AdminPermission_new" RENAME TO "AdminPermission";
+DROP TYPE "public"."AdminPermission_old";
+COMMIT;
+
+UPDATE "public"."users"
+SET "admin_permissions" = ARRAY[
+ 'LEADERBOARDS_MANAGEMENT', 'DASHBOARDS_MANAGEMENT', 'CHALLENGES_MANGAMENT', 'CREATORS_MANAGEMENT', 'RAFFLES_MANAGEMENT', 'STORES_MANAGEMENTS', 'TICKETS_MANAGEMENT', 'OFFERS_MANAGEMENT', 'ADMINS_MANAGEMENT', 'USERS_MANAGEMENT', 'FAQS_MANAGEMENT'
+]::"public"."AdminPermission"[]
+WHERE 'ADMIN' = ANY(roles);

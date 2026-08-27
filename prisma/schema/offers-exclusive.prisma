@@ -1,0 +1,43 @@
+enum OfferStatus {
+  ACTIVE
+  DISABLED
+  LIMITED
+}
+
+enum OfferPosition {
+  TOP
+  MAIN
+}
+
+model OfferExclusive {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  offerType   String        @map("type")
+  title       String        @map("title")
+  description String        @map("description")
+  features    String[]      @map("features")
+  howToClaim  String[]      @map("how_to_claim")
+  promoCode   String?       @map("promo_code")
+  promoLink   String?       @map("promo_link")
+  status      OfferStatus   @default(ACTIVE) @map("status")
+  position    OfferPosition @default(MAIN) @map("position")
+
+  // platform   OfferPlatform @relation(fields: [platformId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  // platformId String           @map("platform_id") @db.Uuid()
+
+  creator   User   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  creatorId String @map("creator_id") @db.Uuid()
+
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at")
+  notifications Notification[]
+
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, name: "offers_exclusive:title:gin")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "offers_exclusive:description:gin")
+  @@index([status], type: BTree, name: "offers_exclusive:status:btree")
+  @@index([creatorId], type: BTree, name: "offers_exclusive:creator_id:btree")
+  // @@index([platformId], type: BTree, name: "offers_exclusive:platform_id:btree")
+  @@index([createdAt], type: BTree, name: "offers_exclusive:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "offers_exclusive:updated_at:btree")
+  @@map("offers_exclusive")
+}

@@ -1,0 +1,38 @@
+enum LootboxMark {
+  FEATURED
+  POPULAR
+  NEW
+}
+
+model Lootbox {
+  id        String  @id @default(uuid()) @map("id") @db.Uuid()
+  isDeleted Boolean @default(false) @map("is_deleted")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  name     String      @map("name")
+  slug     String      @map("slug")
+  mark     LootboxMark @default(NEW) @map("mark")
+  imageUrl String?     @unique @map("image_url")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(references: [id], fields: [userId], onUpdate: Cascade, onDelete: Cascade)
+
+  items         LootboxItem[]
+  identities    LootboxIdentity[]
+  favorites     LootboxFavorite[]
+  notifications Notification[]
+
+  @@index([createdAt], type: BTree, name: "lootboxes:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "lootboxes:updated_at:btree")
+  @@index([isDeleted], type: BTree, name: "lootboxes:is_deleted:btree")
+  @@index([userId], type: BTree, name: "lootboxes:user_id:btree")
+  @@index([mark], type: BTree, name: "lootboxes:mark:btree")
+  @@index([slug], type: BTree, name: "lootboxes:slug:btree")
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, name: "lootboxes:slug:gin")
+  @@index([name], type: BTree, name: "lootboxes:name:btree")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "lootboxes:name:gin")
+  @@index([userId, createdAt], type: BTree, name: "lootboxes:user_id_created_at:btree")
+  @@map("lootboxes")
+}

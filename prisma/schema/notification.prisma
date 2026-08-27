@@ -1,0 +1,117 @@
+enum NotificationType {
+  SYS_NEW_LOGIN
+  SYS_PASSWORD_CHANGED
+  FAUX_ACCOUNT_CLAIMED
+  SYS_EMAIL_CHANGED
+  SYS_2FA_ENABLED
+  SYS_2FA_DISABLED
+  STREAM_ONLINE
+  EVENT_NEW
+  EVENT_UPDATED
+  CHALLENGE_NEW
+  CHALLENGE_COMPLETE
+  CHALLENGE_DECLINE
+  CHALLENGE_CAN_REWARD
+  CHALLENGE_WAGER_CAN_REWARD
+  RAFFLE_NEW
+  RAFFLE_WON
+  RAFFLE_RESULT_POSTED
+  LEADERBOARD_NEW
+  LEADERBOARD_PLACEMENT
+  STORE_ITEM_AVAILABLE
+  STORE_PURCHASE_CONFIRMED
+  CASE_NEW
+  CREATOR_REF_CANDIDATE_ACCEPTED
+  EXCLUSIVE_OFFERS_NEW
+  SUPPORT_TICKET_NEW
+  SUPPORT_TICKET_ASSIGNED
+  LIVE_STREAM_STARTED
+}
+
+enum NotificationStatus {
+  UNREAD
+  READ
+}
+
+model Notification {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  type     NotificationType   @map("type")
+  message  String?            @map("message")
+  provider ProviderEnum?      @map("provider")
+  status   NotificationStatus @default(UNREAD) @map("status")
+
+  /// [NotificationPayload]
+  meta Json @map("meta")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(name: "user_notifications", fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  creatorId String? @map("creator_id") @db.Uuid()
+  creator   User?   @relation(name: "stream_notifications", fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  orderId String?       @unique @map("order_id") @db.Uuid()
+  order   ProductOrder? @relation(fields: [orderId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  // Optional, nullable foreign keys for additional relations
+  eventId String? @map("event_id") @db.Uuid()
+  event   Event?  @relation(fields: [eventId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  leaderboardId String?      @map("leaderboard_id") @db.Uuid()
+  leaderboard   Leaderboard? @relation(fields: [leaderboardId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  raffleId String?      @map("raffle_id") @db.Uuid()
+  raffle   StoreRaffle? @relation(fields: [raffleId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  challengeId    String?         @map("challenge_id") @db.Uuid()
+  storeChallenge StoreChallenge? @relation(fields: [challengeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  challengeProgressId String?                @map("challenge_progress_id") @db.Uuid()
+  challenge           UserChallengeProgress? @relation(fields: [challengeProgressId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  storeId String? @map("store_id") @db.Uuid()
+  store   Store?  @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  storeProductId String?       @map("store_product_id") @db.Uuid()
+  storeProduct   StoreProduct? @relation(fields: [storeProductId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  lootboxId String?  @map("lootbox_id") @db.Uuid()
+  lootbox   Lootbox? @relation(fields: [lootboxId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  subscriptionId String?       @map("subscription_id") @db.Uuid()
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  transactionId String?      @map("transaction_id") @db.Uuid()
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  offerExclusiveId String?         @map("offer_exclusive_id") @db.Uuid()
+  offerExclusive   OfferExclusive? @relation(fields: [offerExclusiveId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  liveStreamId String?     @map("live_stream_id") @db.Uuid()
+  liveStream   LiveStream? @relation(fields: [liveStreamId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([userId], type: BTree, name: "notifications:user_id:btree")
+  @@index([orderId], type: BTree, name: "notifications:order_id:btree")
+  @@index([challengeProgressId], type: BTree, name: "notifications:challenge_progress_id:btree")
+  @@index([creatorId], type: BTree, name: "notifications:creator_id:btree")
+  @@index([message(ops: raw("gin_trgm_ops"))], type: Gin, name: "notifications:message:gin")
+  @@index([type], type: BTree, name: "notifications:type:btree")
+  @@index([status], type: BTree, name: "notifications:status:btree")
+  @@index([provider], type: BTree, name: "notifications:provider:btree")
+  @@index([createdAt], type: BTree, name: "notifications:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "notifications:updated_at:btree")
+  @@index([eventId], type: BTree, name: "notifications:event_id:btree")
+  @@index([leaderboardId], type: BTree, name: "notifications:leaderboard_id:btree")
+  @@index([raffleId], type: BTree, name: "notifications:raffle_id:btree")
+  @@index([challengeId], type: BTree, name: "notifications:challenge_id:btree")
+  @@index([storeId], type: BTree, name: "notifications:store_id:btree")
+  @@index([storeProductId], type: BTree, name: "notifications:store_product_id:btree")
+  @@index([lootboxId], type: BTree, name: "notifications:lootbox_id:btree")
+  @@index([subscriptionId], type: BTree, name: "notifications:subscription_id:btree")
+  @@index([transactionId], type: BTree, name: "notifications:transaction_id:btree")
+  @@index([offerExclusiveId], type: BTree, name: "notifications:offer_exclusive_id:btree")
+  @@map("notifications")
+}

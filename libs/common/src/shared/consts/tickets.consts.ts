@@ -1,0 +1,1 @@
+export const TICKETS_TOTAL_COUNT = 100_000_000;

@@ -1,0 +1,65 @@
+enum RaffleStatus {
+  ACTIVE
+  PENDING
+  FINISHED
+}
+
+enum RaffleTypes {
+  GEM
+  TIME_BASED
+  WAGER
+}
+
+model StoreRaffle {
+  id                      String      @id @default(uuid()) @map("id") @db.Uuid()
+  entryCost               Decimal     @default(0) @map("entry_cost")
+  raffleImage             String?     @map("raffle_image")
+  maxEntries              Int?        @map("max_entries")
+  maxEntriesPerUser       Int?        @map("max_entries_per_user")
+  minEntriesLevel         Int?        @map("min_entries_level")
+  winnersQuantity         Int         @default(1) @map("winners_quantity")
+  name                    String      @map("name")
+  slug                    String      @map("slug")
+  description             String?     @map("description")
+  type                    RaffleTypes @default(GEM) @map("type")
+  additionalGemsEntryCost Decimal?    @map("additional_gems_entry_cost")
+  rules                   String[]    @default([]) @map("rules")
+
+  ownerId String? @map("owner_id") @db.Uuid()
+  owner   User?   @relation(fields: [ownerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  storeId String @map("store_id") @db.Uuid()
+  store   Store  @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  prizeId String       @map("prize_id") @db.Uuid()
+  prize   StoreProduct @relation(fields: [prizeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  raffleTicket RaffleTicket[]
+
+  autoRecreate Boolean @default(false) @map("auto_recreate")
+  hidePrize    Boolean @default(false) @map("hide_prize")
+
+  status  RaffleStatus @default(PENDING)
+  startAt DateTime     @default(now()) @map("start_at")
+  endAt   DateTime     @map("end_at")
+
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  notifications  Notification[]
+  transactions   Transaction[]
+  inventoryItems InventoryItem[]
+
+  @@unique([storeId, slug])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "raffle:name:gin")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "raffle:description:gin")
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, name: "raffle:slug:gin")
+  @@index([type], type: BTree, name: "raffle:type:btree")
+  @@index([status], type: BTree, name: "raffle:status:btree")
+  @@index([ownerId], type: BTree, name: "raffle:owner_id:btree")
+  @@index([storeId], type: BTree, name: "raffle:store_id:btree")
+  @@index([prizeId], type: BTree, name: "raffle:prize_id:btree")
+  @@index([createdAt], type: BTree, name: "raffle:created_at:btree")
+  @@index([startAt], type: BTree, name: "raffle:start_at:btree")
+  @@index([endAt], type: BTree, name: "raffle:end_at:btree")
+  @@map("store_raffles")
+}

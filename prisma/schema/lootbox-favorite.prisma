@@ -1,0 +1,25 @@
+model LootboxFavorite {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  lootboxId String  @map("lootbox_id") @db.Uuid()
+  lootbox   Lootbox @relation(fields: [lootboxId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(references: [id], fields: [userId], onUpdate: Cascade, onDelete: Cascade)
+
+  isFavorite Boolean @default(false) @map("is_favorite")
+
+  @@id([lootboxId, userId])
+  @@index([lootboxId(sort: Asc)], type: BTree, name: "lootboxes_statistics:lootbox_id:asc_btree")
+  @@index([lootboxId(sort: Desc)], type: BTree, name: "lootboxes_statistics:lootbox_id:desc_btree")
+  @@index([createdAt(sort: Asc)], type: BTree, name: "lootboxes_statistics:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "lootboxes_statistics:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "lootboxes_statistics:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "lootboxes_statistics:updated_at:desc_btree")
+  @@index([userId(sort: Asc)], type: BTree, name: "lootboxes_statistics:user_id:asc_btree")
+  @@index([userId(sort: Desc)], type: BTree, name: "lootboxes_statistics:user_id:desc_btree")
+  @@index([isFavorite(sort: Asc)], type: BTree, name: "lootboxes_statistics:is_favorite:asc_btree")
+  @@index([isFavorite(sort: Desc)], type: BTree, name: "lootboxes_statistics:is_favorite:desc_btree")
+  @@map("lootboxes_favorites")
+}

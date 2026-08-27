@@ -1,0 +1,39 @@
+enum ChallengeType {
+  TIME_BASED
+  AMOUNT_BASED
+  SUBSCRIBE
+  ARBITRARY
+  LOGIN
+  LEVEL
+  PROFILE
+  WAGER
+}
+
+model ChallengeTemplate {
+  id                 String        @id @default(uuid()) @map("id") @db.Uuid()
+  title              String        @map("title")
+  description        String?       @map("description")
+  type               ChallengeType @map("type")
+  serviceType        WalletType    @map("service_type")
+  checkType          CheckType     @default(MANUAL) @map("check_type")
+  generalTokenReward Decimal       @default(0.0) @map("general_token_reward")
+  isDisabled         Boolean       @default(false) @map("is_disabled")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  providerId String            @map("provider_id") @db.Uuid()
+  provider   ChallengeProvider @relation(references: [id], fields: [providerId], onUpdate: Cascade, onDelete: Cascade)
+
+  storeChallenge StoreChallenge[]
+
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, name: "challenge_templates:title:gin_trgm")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "challenge_templates:description:gin_trgm")
+  @@index([checkType], type: BTree, name: "challenge_templates:check_type:btree")
+  @@index([type], type: BTree, name: "challenge_templates:type:btree")
+  @@index([serviceType], type: BTree, name: "challenge_templates:service_type:btree")
+  @@index([providerId], type: BTree, name: "challenge_templates:provider_id:btree")
+  @@index([createdAt], type: BTree, name: "challenge_templates:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "challenge_templates:updated_at:btree")
+  @@map("challenge_templates")
+}

@@ -1,0 +1,12 @@
+model ExperienceLevel {
+  level  Int     @id @map("level")
+  points Decimal @map("points")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([createdAt], type: BTree, name: "experience_levels:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "experience_levels:updated_at:btree")
+  @@index([points], type: BTree, name: "experience_levels:points:btree")
+  @@map("experience_levels")
+}

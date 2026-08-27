@@ -1,0 +1,29 @@
+model LeaderboardPrize {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  leaderboardId String      @map("leaderboard_id") @db.Uuid()
+  leaderboard   Leaderboard @relation(fields: [leaderboardId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  order Int @map("order")
+
+  cash   Decimal? @map("cash")
+  points Decimal  @default(0) @map("points")
+
+  record LeaderboardRecord?
+
+  @@id([leaderboardId, order])
+  @@index([createdAt(sort: Asc)], type: BTree, name: "leaderboard_prizes:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "leaderboard_prizes:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "leaderboard_prizes:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "leaderboard_prizes:updated_at:desc_btree")
+  @@index([leaderboardId(sort: Asc)], name: "leaderboard_prizes:leaderboard_id:asc_btree")
+  @@index([leaderboardId(sort: Desc)], name: "leaderboard_prizes:leaderboard_id:desc_btree")
+  @@index([order(sort: Asc)], name: "leaderboard_prizes:order:asc_btree")
+  @@index([order(sort: Desc)], name: "leaderboard_prizes:order:desc_btree")
+  @@index([cash(sort: Asc)], name: "leaderboard_prizes:cash:asc_btree")
+  @@index([cash(sort: Desc)], name: "leaderboard_prizes:cash:desc_btree")
+  @@index([points(sort: Asc)], name: "leaderboard_prizes:points:asc_btree")
+  @@index([points(sort: Desc)], name: "leaderboard_prizes:points:desc_btree")
+  @@map("leaderboard_prizes")
+}

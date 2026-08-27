@@ -1,0 +1,25 @@
+model StoreProductFavorite {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  storeProductId String       @map("store_product_id") @db.Uuid()
+  storeProduct   StoreProduct @relation(fields: [storeProductId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  isFavorite Boolean @default(true) @map("is_favorite")
+
+  @@id([storeProductId, userId])
+  @@index([storeProductId(sort: Asc)], type: BTree, name: "store_product_favorites:store_product_id:asc_btree")
+  @@index([storeProductId(sort: Desc)], type: BTree, name: "store_product_favorites:store_product_id:desc_btree")
+  @@index([userId(sort: Asc)], type: BTree, name: "store_product_favorites:user_id:asc_btree")
+  @@index([userId(sort: Desc)], type: BTree, name: "store_product_favorites:user_id:desc_btree")
+  @@index([isFavorite(sort: Asc)], type: BTree, name: "store_product_favorites:is_favorite:asc_btree")
+  @@index([isFavorite(sort: Desc)], type: BTree, name: "store_product_favorites:is_favorite:desc_btree")
+  @@index([createdAt(sort: Asc)], type: BTree, name: "store_product_favorites:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "store_product_favorites:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "store_product_favorites:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "store_product_favorites:updated_at:desc_btree")
+  @@map("store_product_favorites")
+}

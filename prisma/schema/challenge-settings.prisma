@@ -1,0 +1,44 @@
+enum ChainChallengesRestartType {
+  RESTART_IF_FAILED
+  NO_RESTART
+}
+
+enum ChainExecutionQuota {
+  CHALLENGE_PER_DAY
+  CHALLENGE_UNLIMITED
+}
+
+enum RestartType {
+  EVERY_HOUR
+  EVERY_6_HOURS
+  EVERY_12_HOURS
+  EVERY_DAY_AT_MIDNIGHT
+  EVERY_WEEK
+  EVERY_MONTH
+  NOT_REPEATABLE
+}
+
+model ChallengeSettings {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  chainExecutionQuota ChainExecutionQuota        @default(CHALLENGE_UNLIMITED) @map("chain_execution_quota")
+  chainType           ChainChallengesRestartType @default(NO_RESTART) @map("chain_type")
+  restartType         RestartType                @map("restart_type")
+  maxClaimCount       Int?                       @map("max_claim_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  chainId String?         @unique @map("chain_id") @db.Uuid()
+  chain   ChallengeChain? @relation(references: [id], fields: [chainId], onUpdate: Cascade, onDelete: Cascade)
+
+  challengeId String?         @unique @map("challenge_id") @db.Uuid()
+  challenge   StoreChallenge? @relation(references: [id], fields: [challengeId], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([restartType], type: BTree, name: "challenge_chain:restart_type:btree")
+  @@index([challengeId], type: BTree, name: "challenge_chain:challengeId:btree")
+  @@index([chainId], type: BTree, name: "challenge_chain:chainId:btree")
+  @@index([createdAt], type: BTree, name: "challenge_chain:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "challenge_chain:updated_at:btree")
+  @@map("challenge_settings")
+}

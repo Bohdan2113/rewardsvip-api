@@ -1,0 +1,26 @@
+model LiveStreamWatch {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  liveStreamId String     @map("live_stream_id") @db.Uuid()
+  liveStream   LiveStream @relation(fields: [liveStreamId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  duration Int     @default(1) @map("duration")
+  points   Decimal @default(1) @map("points")
+
+  date DateTime @default(now()) @map("date") @db.Date()
+
+  @@unique([liveStreamId, userId, date])
+  @@index([createdAt], type: BTree, name: "live_streams_watches:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams_watches:updated_at:btree")
+  @@index([liveStreamId], type: BTree, name: "live_streams_watches:live_stream_id:btree")
+  @@index([userId], type: BTree, name: "live_streams_watches:user_id:btree")
+  @@index([userId, createdAt], type: BTree, name: "live_streams_watches:user_id_created_at:btree")
+  @@index([liveStreamId, userId, createdAt], type: BTree, name: "live_streams_watches:live_stream_id_user_id_created_at:btree")
+  @@map("live_streams_watches")
+}

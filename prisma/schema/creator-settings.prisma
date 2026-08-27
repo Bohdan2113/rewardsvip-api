@@ -1,0 +1,60 @@
+model CreatorSettings {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  userId String @unique @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  metadataId String                  @unique @map("metadata_id") @db.Uuid()
+  metadata   CreatorSettingsMetadata @relation(fields: [metadataId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  maintanceMode Boolean @default(true) @map("maintance_mode")
+
+  siteIconUrl           String? @map("site_icon_url")
+  siteWallpaperUrl      String? @map("site_wallpaper_url")
+  siteBannerUrl         String? @map("site_banner_url")
+  casesBannerUrl        String? @map("cases_banner_url")
+  offersBannerUrl       String? @map("offers_banner_url")
+  storesBannerUrl       String? @map("stores_banner_url")
+  wagersBannerUrl       String? @map("wagers_banner_url")
+  eventsBannerUrl       String? @map("events_banner_url")
+  questsBannerUrl       String? @map("quests_banner_url")
+  rafflesBannerUrl      String? @map("raffles_banner_url")
+  defaultBannerUrl      String? @map("default_banner_url")
+  homepageBannerUrl     String? @map("homepage_banner_url")
+  leaderboardsBannerUrl String? @map("leaderboards_banner_url")
+
+  kickUrl      String? @map("kick_url")
+  twitchUrl    String? @map("twitch_url")
+  discordUrl   String? @map("discord_url")
+  twitterUrl   String? @map("twitter_url")
+  youtubeUrl   String? @map("youtube_url")
+  instagramUrl String? @map("instagram_url")
+
+  siteSlug             String  @unique @default(cuid()) @map("site_slug") @db.Citext()
+  siteTitle            String? @map("site_title")
+  siteDescription      String? @map("site_description")
+  siteCallToActionText String? @map("site_call_to_action_text")
+  sitePrimaryColor     String  @default("#00AEFF") @map("site_primary_color")
+
+  siteBlockOneTitle    String? @map("site_block_one_title")
+  siteBlockOneSubtitle String? @map("site_block_one_subtitle")
+  siteBlockOneIconUrl  String? @map("site_block_one_icon_url")
+
+  siteBlockTwoTitle    String? @map("site_block_two_title")
+  siteBlockTwoSubtitle String? @map("site_block_two_subtitle")
+  siteBlockTwoIconUrl  String? @map("site_block_two_icon_url")
+
+  siteBlockThreeTitle    String? @map("site_block_three_title")
+  siteBlockThreeSubtitle String? @map("site_block_three_subtitle")
+  siteBlockThreeIconUrl  String? @map("site_block_three_icon_url")
+
+  @@index([siteTitle(ops: raw("gin_trgm_ops"))], type: Gin, name: "creators_settings:site_title:gin_trgm")
+  @@index([siteDescription(ops: raw("gin_trgm_ops"))], type: Gin, name: "creators_settings:site_description:gin_trgm")
+  @@index([createdAt], type: BTree, name: "creators_settings:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "creators_settings:updated_at:btree")
+  @@index([maintanceMode], type: BTree, name: "creators_settings:maintance_mode:btree")
+  @@map("creators_settings")
+}

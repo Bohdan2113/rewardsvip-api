@@ -1,0 +1,21 @@
+enum UserCryptoAddressType {
+  USDT_ERC20
+  USDT_TRC20
+}
+
+model UserCryptoAddress {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  type    UserCryptoAddressType @map("type")
+  address String                @map("address")
+
+  @@unique([userId, address])
+  @@index([userId], type: BTree, name: "users_crypto_addresses:user_id:btree")
+  @@map("users_crypto_addresses")
+}

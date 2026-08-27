@@ -1,0 +1,43 @@
+enum AchievementDefault {
+  WAGER_START
+  WAGER_MID
+  WAGER_MAX
+  WATCH_BRONZE
+  WATCH_SILVER
+  WATCH_EMERALD
+  WATCH_CRYSTAL
+  SOCIAL_INSIDER
+  SOCIAL_CLOVER
+  COMMUNITY_HERO
+  EVENT_MVP
+}
+
+model Achievement {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  name        String @map("name")
+  description String @map("description")
+
+  ico     String              @map("ico")
+  default AchievementDefault? @unique @map("default")
+
+  creatorId String? @map("creator_id") @db.Uuid()
+  creator   User?   @relation(name: "creator_achievements", fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userAchievements UserAchievement[]
+  challenges       StoreChallenge[]
+
+  isDeleted Boolean @default(false) @map("is_deleted")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([name(sort: Asc)], type: BTree, name: "achievements:name:asc_btree")
+  @@index([name(sort: Desc)], type: BTree, name: "achievements:name:desc_btree")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "achievements:name:gin_trgm")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "achievements:description:gin_trgm")
+  @@index([creatorId], type: BTree, name: "achievements:creator_id:btree")
+  @@index([createdAt], type: BTree, name: "achievements:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "achievements:updated_at:btree")
+  @@map("achievements")
+}

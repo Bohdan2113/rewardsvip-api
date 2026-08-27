@@ -1,0 +1,73 @@
+enum ProductStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum ProductType {
+  DIGITAL
+  MERCH
+}
+
+enum StoreRarity {
+  COMMON
+  UNCOMMON
+  RARE
+  EPIC
+  LEGENDARY
+  RELIC
+}
+
+enum ProductUsage {
+  STORE
+}
+
+model StoreProduct {
+  id   String @id @default(uuid()) @map("id") @db.Uuid()
+  slug String @map("slug")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  status ProductStatus  @default(ACTIVE) @map("status")
+  type   ProductType    @default(DIGITAL) @map("type")
+  usages ProductUsage[] @default([]) @map("usage")
+  rarity StoreRarity?   @map("rarity")
+  price  Decimal        @default(0.0) @map("price") @db.Decimal(10, 2)
+
+  productName  String  @map("product_name")
+  productImage String? @map("product_image")
+  description  String? @map("description")
+
+  isDeleted Boolean @default(false) @map("is_deleted")
+
+  storeId String @map("store_id") @db.Uuid()
+  store   Store  @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  categoryId String?        @map("category_id") @db.Uuid()
+  category   StoreCategory? @relation(fields: [categoryId], references: [id], onUpdate: Cascade, onDelete: SetNull)
+
+  productOrders        ProductOrder[]
+  lootboxItems         LootboxItem[]
+  lootboxOpenHistories LootboxOpenHistory[]
+  notifications        Notification[]
+  favorites            StoreProductFavorite[]
+  inventoryItems       InventoryItem[]
+  storeRaffles         StoreRaffle[]
+
+  @@unique([storeId, slug])
+  @@index([storeId, status, slug], type: BTree, name: "store_products:store_id_status_slug:btree")
+  @@index([productName, storeId], type: BTree, name: "store_products:product_name_store_id:btree")
+  @@index([productName(ops: raw("gin_trgm_ops"))], type: Gin, name: "store_products:product_name:gin")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "store_products:description:gin")
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, name: "store_products:slug:gin_trgm")
+  @@index([slug], type: BTree, name: "store_products:slug:btree")
+  @@index([storeId], type: BTree, name: "store_products:store_id:btree")
+  @@index([type], type: BTree, name: "store_products:type:btree")
+  @@index([status], type: BTree, name: "store_products:status:btree")
+  @@index([rarity], type: BTree, name: "store_products:rarity:btree")
+  @@index([usages(ops: ArrayOps)], type: Gin, name: "store_products:usages:gin")
+  @@index([createdAt], type: BTree, name: "store_products:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "store_products:updated_at:btree")
+  @@index([isDeleted], type: BTree, name: "store_products:is_deleted:btree")
+  @@map("store_products")
+}

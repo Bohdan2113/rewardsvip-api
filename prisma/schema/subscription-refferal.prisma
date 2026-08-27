@@ -1,0 +1,37 @@
+enum SubscriptionReferralStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model SubscriptionReferral {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  status           SubscriptionReferralStatus @default(PENDING) @map("status")
+  verificationCode Int                        @map("verification_code")
+
+  betId          String? @map("bet_id")
+  casinoUsername String  @map("casino_username") @db.Citext()
+
+  providerId String         @map("provider_id") @db.Uuid()
+  provider   CasinoProvider @relation(fields: [providerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  subscriptionId String       @map("subscription_id") @db.Uuid()
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  referral CasinoReferral @relation(fields: [providerId, casinoUsername], references: [providerId, casinoUsername], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([providerId, casinoUsername])
+  @@unique([providerId, subscriptionId])
+  @@index([subscriptionId], type: BTree, name: "subscriptions_referrals:subscription_id:btree")
+  @@index([createdAt], type: BTree, name: "subscriptions_referrals:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "subscriptions_referrals:updated_at:btree")
+  @@index([providerId], type: BTree, name: "subscriptions_referrals:provider_id:btree")
+  @@index([status], type: BTree, name: "subscriptions_referrals:status:btree")
+  @@index([casinoUsername], type: BTree, name: "subscriptions_referrals:casino_username:btree")
+  @@index([casinoUsername, status], type: BTree, name: "subscriptions_referrals:casino_username_status:btree")
+  @@map("subscriptions_referrals")
+}

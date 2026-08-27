@@ -1,0 +1,17 @@
+model ComingSoon {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  email    String  @unique @map("email")
+  redirect String? @map("redirect")
+  discord  String? @map("discord")
+  telegram String? @map("telegram")
+
+  @@index([createdAt], type: BTree, name: "coming_soon:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "coming_soon:updated_at:btree")
+  @@index([email], type: BTree, name: "coming_soon:email:btree")
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, name: "coming_soon:email:gin_trgm")
+  @@map("coming_soon")
+}

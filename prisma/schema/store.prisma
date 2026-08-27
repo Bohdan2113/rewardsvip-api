@@ -1,0 +1,49 @@
+enum StoreStatus {
+  DRAFT
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DISABLED
+  ARCHIVED
+}
+
+model Store {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  slug        String      @map("slug")
+  description String?     @map("description")
+  type        WalletType  @map("type")
+  status      StoreStatus @default(DRAFT) @map("status")
+
+  ownerId String? @unique @map("owner_id") @db.Uuid()
+  owner   User?   @relation(fields: [ownerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  walletCreatorSettings WalletCreatorSettings?
+  products              StoreProduct[]
+  storeCategory         StoreCategory[]
+  raffles               StoreRaffle[]
+  wallets               Wallet[]
+  storeChallenges       StoreChallenge[]
+  storeChallengesChain  ChallengeChain[]
+  notifications         Notification[]
+
+  @@unique([slug])
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, name: "stores:slug:gin")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, name: "stores:description:gin")
+  @@index([slug], type: BTree, name: "stores:slug:btree")
+  @@index([ownerId, type], type: BTree, name: "stores:owner_id_is_platform_store:btree")
+  @@index([status(sort: Asc)], type: BTree, name: "stores:status:asc_btree")
+  @@index([status(sort: Desc)], type: BTree, name: "stores:status:desc_btree")
+  @@index([type(sort: Asc)], type: BTree, name: "stores:type:asc_btree")
+  @@index([type(sort: Desc)], type: BTree, name: "stores:type:desc_btree")
+  @@index([createdAt(sort: Asc)], type: BTree, name: "stores:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "stores:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "stores:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "stores:updated_at:desc_btree")
+  @@index([ownerId(sort: Asc)], type: BTree, name: "stores:owner_id:asc_btree")
+  @@index([ownerId(sort: Desc)], type: BTree, name: "stores:owner_id:desc_btree")
+  @@map("stores")
+}

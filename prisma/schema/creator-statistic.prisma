@@ -1,0 +1,67 @@
+view CreatorStatistic {
+  creatorId String @unique @map("creator_id") @db.Uuid()
+  creator   User   @relation(fields: [creatorId], references: [id])
+
+  // wallets
+  walletsBalancesTotal Decimal @map("wallets_balances_total")
+
+  // subscriptions
+  subscriptionsCount        Int @map("subscriptions_count")
+  subscriptionsMonthlyCount Int @map("subscriptions_monthly_count")
+
+  // earns
+  earnsTotal        Decimal @map("earns_total")
+  earnsMonthlyTotal Decimal @map("earns_monthly_total")
+
+  // wagers
+  wagersTotal        Decimal @map("wagers_total")
+  wagersMonthlyTotal Decimal @map("wagers_monthly_total")
+
+  // streams
+  watchTimeTotal        Decimal @map("watch_time_total")
+  watchTimeMonthlyTotal Decimal @map("watch_time_monthly_total")
+
+  // livestreams
+  liveStreamsWatchTimeTotal          Int     @map("live_steams_watch_time_total")
+  liveStreamsWatchTimeMonthlyTotal   Int     @map("live_streams_watch_time_monthly_total")
+  liveStreamsWatchPointsTotal        Decimal @map("live_steams_watch_points_total")
+  liveStreamsWatchPointsMonthlyTotal Decimal @map("live_streams_watch_time_points_total")
+
+  // lootboxes
+  lootboxesCount        Int @map("lootboxes_count")
+  lootboxesMonthlyCount Int @map("lootboxes_monthly_count")
+
+  // achievements
+  achievementsCount        Int @map("achievements_count")
+  achievementsMonthlyCount Int @map("achievements_monthly_count")
+
+  // leaderboards
+  leaderboardsCount          Int @map("leaderboards_count")
+  leaderboardsMonthlyCount   Int @map("leaderboards_monthly_count")
+  leaderboardsActiveCount    Int @map("leaderboards_active_count")
+  leaderboardsCompletedCount Int @map("leaderboards_completed_count")
+
+  // challenges standart
+  challengesCount          Int     @map("challenges_count")
+  challengesMonthlyCount   Int     @map("challenges_monthly_count")
+  challengesActiveCount    Int     @map("challenges_active_count")
+  challengesPendingCount   Int     @map("challenges_pending_count")
+  challengesPendingTokens  Decimal @map("challenges_pending_tokens")
+  challengesCompletedCount Int     @map("challenges_completed_count")
+
+  // challenges wagers
+  challengesWagersCount          Int     @map("challenges_wagers_count")
+  challengesWagersMonthlyCount   Int     @map("challenges_wagers_monthly_count")
+  challengesWagersActiveCount    Int     @map("challenges_wagers_active_count")
+  challengesWagersPendingCount   Int     @map("challenges_wagers_pending_count")
+  challengesWagersPendingTokens  Decimal @map("challenges_wagers_pending_tokens")
+  challengesWagersCompletedCount Int     @map("challenges_wagers_completed_count")
+
+  // raffles
+  rafflesCount          Int @map("raffles_count")
+  rafflesMonthlyCount   Int @map("raffles_monthly_count")
+  rafflesActiveCount    Int @map("raffles_active_count")
+  rafflesCompletedCount Int @map("raffles_completed_count")
+
+  @@map("creators_statistics")
+}

@@ -1,0 +1,63 @@
+enum LiveStreamLeaderboardStatus {
+  ACTIVE
+  PENDING
+  FINISHED
+}
+
+enum LiveStreamLeaderboardPeriod {
+  DAILY
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+
+enum LiveStreamLeaderboardRule {
+  EMAIL_VERIFIED
+  KICK_OR_TWITCH_CONNECTED
+}
+
+model LiveStreamLeaderboard {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  startedAt DateTime                    @map("started_at")
+  endedAt   DateTime                    @map("ended_at")
+  period    LiveStreamLeaderboardPeriod @map("period")
+  status    LiveStreamLeaderboardStatus @default(PENDING) @map("status")
+
+  name  String                      @map("name")
+  rules LiveStreamLeaderboardRule[] @default([]) @map("rules")
+
+  positionsTotalCount  Int     @default(0) @map("positions_total_count")
+  positionsTotalPoints Decimal @default(0) @map("positions_total_points")
+
+  positionsTopCash     Decimal @map("positions_top_cash")
+  positionsSummaryCash Decimal @map("positions_summary_cash")
+
+  isPaused  Boolean @default(false) @map("is_paused")
+  isPrimary Boolean @default(false) @map("is_primary")
+
+  maskUsernames Boolean @default(false) @map("mask_usernames")
+  autoRecreate  Boolean @default(false) @map("auto_recreate")
+
+  creatorId String? @map("creator_id") @db.Uuid()
+  creator   User?   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  records  LiveStreamLeaderboardRecord[]
+  prizes   LiveStreamLeaderboardPrize[]
+  excludes LiveStreamLeaderboardExclude[]
+
+  @@index([creatorId], type: BTree, name: "live_streams_leaderboards:creator_id:btree")
+  @@index([createdAt], type: BTree, name: "live_streams_leaderboards:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams_leaderboards:updated_at:btree")
+  @@index([startedAt], type: BTree, name: "live_streams_leaderboards:started_at:btree")
+  @@index([endedAt], type: BTree, name: "live_streams_leaderboards:ended_at:btree")
+  @@index([name], type: BTree, name: "live_streams_leaderboards:name:btree")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "live_streams_leaderboards:name:gin")
+  @@index([period], type: BTree, name: "live_streams_leaderboards:period:btree")
+  @@index([isPaused], type: BTree, name: "live_streams_leaderboards:is_paused:btree")
+  @@index([isPrimary], type: BTree, name: "live_streams_leaderboards:is_primary:btree")
+  @@map("live_streams_leaderboards")
+}

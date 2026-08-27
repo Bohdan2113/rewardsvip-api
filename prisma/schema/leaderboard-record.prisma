@@ -1,0 +1,46 @@
+model LeaderboardRecord {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  leaderboardId String      @map("leaderboard_id") @db.Uuid()
+  leaderboard   Leaderboard @relation(fields: [leaderboardId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  providerId String         @map("provider_id") @db.Uuid()
+  provider   CasinoProvider @relation(fields: [providerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  wagered         Decimal @default(0) @map("wagered")
+  wageredPrevious Decimal @default(0) @map("wagered_previous")
+
+  order                  Int      @map("order")
+  orderPrevious          Int?     @map("order_previous")
+  orderPreviousUpdatedAt DateTime @default(now()) @map("order_previous_updated_at")
+
+  casinoUsername String? @map("casino_username") @db.Citext()
+
+  supportTicketId String?        @unique @map("support_ticket_id") @db.Uuid()
+  supportTicket   SupportTicket? @relation(references: [id], fields: [supportTicketId], onUpdate: Cascade, onDelete: Cascade)
+
+  prizeAddress     String?                 @map("prize_address")
+  prizeTransaction String?                 @map("prize_transaction")
+  statusPayment    CashRewardPaymentStatus @default(PENDING) @map("status_payment")
+
+  prize LeaderboardPrize @relation(fields: [leaderboardId, order], references: [leaderboardId, order], onUpdate: Cascade, onDelete: Cascade)
+
+  transaction Transaction?
+  referral    CasinoReferral? @relation(fields: [providerId, casinoUsername], references: [providerId, casinoUsername], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([leaderboardId, order])
+  @@index([createdAt], type: BTree, name: "leaderboards_records:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "leaderboards_records:updated_at:btree")
+  @@index([statusPayment], type: BTree, name: "leaderboards_records:status_payment:btree")
+  @@index([leaderboardId], type: BTree, name: "leaderboards_records:leaderboard_id:btree")
+  @@index([order], type: BTree, name: "leaderboards_records:order:btree")
+  @@index([providerId], type: BTree, name: "leaderboards_records:provider_id:btree")
+  @@index([wagered], type: BTree, name: "leaderboards_records:wagered:btree")
+  @@index([casinoUsername], type: BTree, name: "leaderboards_records:casino_username:btree")
+  @@index([casinoUsername(ops: raw("gin_trgm_ops"))], type: Gin, name: "leaderboards_records:casino_username:gin")
+  @@index([providerId, casinoUsername], type: BTree, name: "leaderboards_records:provider_id_casino_username:btree")
+  @@map("leaderboards_records")
+}

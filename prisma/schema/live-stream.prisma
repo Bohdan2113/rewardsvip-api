@@ -1,0 +1,45 @@
+enum LiveStreamProvider {
+  KICK
+  TWITCH
+}
+
+model LiveStream {
+  id       String             @id @default(uuid()) @map("id") @db.Uuid()
+  provider LiveStreamProvider @map("provider")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  slug         String   @map("slug") @db.Citext()
+  title        String   @map("title")
+  language     String   @map("language")
+  thumbnailUrl String   @map("thumbnail_url")
+  viewersCount Int      @map("viewers_count")
+  tags         String[] @default([]) @map("tags")
+
+  isLive   Boolean @default(true) @map("is_live")
+  isMature Boolean @default(true) @map("is_mature")
+  isCasino Boolean @default(true) @map("is_casino")
+
+  bans          LiveStreamBan[]
+  watches       LiveStreamWatch[]
+  messages      LiveStreamMessage[]
+  notifications Notification[]
+  settings      LiveStreamSettings? @relation(map: "live_streams_settings_pkey", references: [creatorId], fields: [creatorId], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([provider, creatorId, createdAt])
+  @@index([createdAt], type: BTree, name: "live_streams:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams:updated_at:btree")
+  @@index([creatorId], type: BTree, name: "live_streams:creator_id:btree")
+  @@index([provider], type: BTree, name: "live_streams:provider:btree")
+  @@index([title], type: BTree, name: "live_streams:title:btree")
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, name: "live_streams:title:gin")
+  @@index([isLive], type: BTree, name: "live_streams:is_live:btree")
+  @@index([isMature], type: BTree, name: "live_streams:is_mature:btree")
+  @@index([isCasino], type: BTree, name: "live_streams:is_casino:btree")
+  @@index([viewersCount], type: BTree, name: "live_streams:viewers_count:btree")
+  @@map("live_streams")
+}

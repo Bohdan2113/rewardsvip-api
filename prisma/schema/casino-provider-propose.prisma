@@ -1,0 +1,30 @@
+enum CasinoProviderProposeStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model CasinoProviderPropose {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  name        String                 @map("name")
+  type        CasinoProviderTypeEnum @default(CASINO) @map("type")
+  platformUrl String?                @map("platform_url")
+
+  status CasinoProviderProposeStatus @default(PENDING) @map("status")
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([createdAt], type: BTree, name: "casino_providers_propose:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "casino_providers_propose:updated_at:btree")
+  @@index([status], type: BTree, name: "casino_providers_propose:status:btree")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "casino_providers_propose:name:gin_trgm")
+  @@index([type], name: "casino_providers_propose:type:btree")
+  @@index([creatorId], name: "casino_providers_propose:creator_id:btree")
+  @@index([creatorId, status], name: "casino_providers_propose:creator_id_status:btree")
+  @@map("casino_providers_propose")
+}

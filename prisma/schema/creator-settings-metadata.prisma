@@ -1,0 +1,22 @@
+model CreatorSettingsMetadata {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  faviconUrl        String? @map("favicon_url")
+  appleTouchIconUrl String? @map("apple_touch_icon_url")
+  metaTitle         String? @map("meta_title")
+  titleSeparator    String? @map("title_separator")
+  metaDescription   String? @map("meta_description")
+  ogImageUrl        String? @map("og_image_url")
+  keywords          String? @map("keywords")
+  canonicalUrl      String? @map("canonical_url")
+  robotsIndex       Boolean @default(true) @map("robots_index")
+
+  settings CreatorSettings?
+
+  @@index([createdAt], type: BTree, name: "creators_settings_metadata:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "creators_settings_metadata:updated_at:btree")
+  @@map("creators_settings_metadata")
+}

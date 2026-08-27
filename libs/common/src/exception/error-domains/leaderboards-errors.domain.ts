@@ -1,0 +1,8 @@
+export const LeaderboardsErrorCodes = {
+  LEADERBOARD_NOT_FOUND: 'LEADERBOARD_NOT_FOUND',
+  LEADERBOARD_ALREADY_ENDED: 'LEADERBOARD_ALREADY_ENDED',
+  LEADERBOARD_RECORD_NOT_FOUND: 'LEADERBOARD_RECORD_NOT_FOUND',
+  LEADERBOARD_INTERVAL_LESS_THEN_TEN_MINUTE: 'LEADERBOARD_INTERVAL_LESS_THEN_TEN_MINUTE',
+} as const;
+
+export type LeaderboardErrorCode = (typeof LeaderboardsErrorCodes)[keyof typeof LeaderboardsErrorCodes];

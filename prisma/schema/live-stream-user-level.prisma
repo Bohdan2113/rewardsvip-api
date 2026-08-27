@@ -1,0 +1,23 @@
+model LiveStreamUserLevel {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  watchPoints Decimal @default(0) @map("watch_points")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation("live_streams_user_levels_user", fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation("live_streams_user_levels_creator", fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  messages LiveStreamMessage[]
+
+  @@unique([userId, creatorId])
+  @@index([createdAt], type: BTree, name: "live_streams_user_levels:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams_user_levels:updated_at:btree")
+  @@index([userId], type: BTree, name: "live_streams_user_levels:user_id:btree")
+  @@index([creatorId], type: BTree, name: "live_streams_user_levels:streamer_id:btree")
+  @@map("live_streams_user_levels")
+}

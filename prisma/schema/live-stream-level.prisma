@@ -1,0 +1,12 @@
+model LiveStreamLevel {
+  level  Int     @id @map("level")
+  points Decimal @map("points")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  @@index([createdAt], type: BTree, name: "live_streams_levels:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "live_streams_levels:updated_at:btree")
+  @@index([points], type: BTree, name: "live_streams_levels:points:btree")
+  @@map("live_streams_levels")
+}

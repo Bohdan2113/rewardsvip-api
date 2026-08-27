@@ -1,0 +1,34 @@
+enum LeaderboardExcludeType {
+  GLOBAL
+  LEADERBOARD
+}
+
+model LeaderboardExclude {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  type           LeaderboardExcludeType @map("type")
+  casinoUsername String                 @map("casino_username") @db.Citext()
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  providerId String         @map("provider_id") @db.Uuid()
+  provider   CasinoProvider @relation(fields: [providerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  leaderboardId String?      @map("leaderboard_id") @db.Uuid()
+  leaderboard   Leaderboard? @relation(fields: [leaderboardId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  referral CasinoReferral @relation(fields: [providerId, casinoUsername], references: [providerId, casinoUsername], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([providerId, casinoUsername, leaderboardId])
+  @@index([createdAt], type: BTree, name: "leaderboards_excludes:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "leaderboards_excludes:updated_at:btree")
+  @@index([creatorId], type: BTree, name: "leaderboards_excludes:creator_id:btree")
+  @@index([type], type: BTree, name: "leaderboards_excludes:type:btree")
+  @@index([providerId], type: BTree, name: "leaderboards_excludes:provider_id:btree")
+  @@index([leaderboardId], type: BTree, name: "leaderboards_excludes:leaderboard_id:btree")
+  @@map("leaderboards_excludes")
+}

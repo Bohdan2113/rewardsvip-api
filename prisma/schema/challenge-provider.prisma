@@ -1,0 +1,26 @@
+enum CheckType {
+  MANUAL
+  AUTO
+}
+
+enum ProviderStatus {
+  ACTIVE
+  DRAFT
+}
+
+model ChallengeProvider {
+  id                     String          @id @default(uuid()) @map("id") @db.Uuid()
+  name                   String          @map("name")
+  actionSupportedTypes   ChallengeType[] @map("action_supported_types")
+  supportedTypesOfChecks CheckType[]     @default([MANUAL]) @map("supported_type_of_check")
+  status                 ProviderStatus  @default(ACTIVE) @map("status")
+
+  casinoProviderId String?         @unique @map("casino_provider_id") @db.Uuid()
+  casinoProvider   CasinoProvider? @relation(fields: [casinoProviderId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  templates ChallengeTemplate[]
+
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "challenge_providers:name:gin_trgm")
+  @@index([casinoProviderId], type: BTree, name: "challenge_providers:casino_provider_id:btree")
+  @@map("challenge_providers")
+}

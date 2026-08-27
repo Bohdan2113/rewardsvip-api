@@ -1,0 +1,22 @@
+model RaffleTicket {
+  id           String @id @default(uuid()) @map("id") @db.Uuid()
+  ticketNumber Int    @map("ticket_number")
+
+  isWinner Boolean @default(false) @map("is_winner")
+
+  raffleId String      @map("raffle_id") @db.Uuid()
+  raffle   StoreRaffle @relation(fields: [raffleId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([ticketNumber, raffleId])
+  @@index([raffleId], type: BTree, name: "raffle_ticket:raffle_id:btree")
+  @@index([userId], type: BTree, name: "raffle_ticket:user_id:btree")
+  @@index([isWinner], type: BTree, name: "raffle_ticket:is_winner:btree")
+  @@index([createdAt], type: BTree, name: "raffle_ticket:created_at:btree")
+  @@map("raffle_ticket")
+}

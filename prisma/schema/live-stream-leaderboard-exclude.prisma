@@ -1,0 +1,37 @@
+enum LiveStreamLeaderboardExcludeType {
+  GLOBAL
+  LEADERBOARD
+}
+
+model LiveStreamLeaderboardExclude {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  type LeaderboardExcludeType @map("type")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation("liveStreamLeaderboardExcludes", fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  creatorId String? @map("creator_id") @db.Uuid()
+  creator   User?   @relation("liveStreamLeaderboardExcludesAsCreator", fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  leaderboardId String?                @map("leaderboard_id") @db.Uuid()
+  leaderboard   LiveStreamLeaderboard? @relation(fields: [leaderboardId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([leaderboardId, userId])
+  @@index([createdAt(sort: Asc)], type: BTree, name: "live_streams_leaderboards_excludes:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "live_streams_leaderboards_excludes:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "live_streams_leaderboards_excludes:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "live_streams_leaderboards_excludes:updated_at:desc_btree")
+  @@index([type(sort: Asc)], type: BTree, name: "live_streams_leaderboards_excludes:type:asc_btree")
+  @@index([type(sort: Desc)], type: BTree, name: "live_streams_leaderboards_excludes:type:desc_btree")
+  @@index([userId(sort: Asc)], type: BTree, name: "live_streams_leaderboards_excludes:user_id:asc_btree")
+  @@index([userId(sort: Desc)], type: BTree, name: "live_streams_leaderboards_excludes:user_id:desc_btree")
+  @@index([creatorId(sort: Asc)], type: BTree, name: "live_streams_leaderboards_excludes:creator_id:asc_btree")
+  @@index([creatorId(sort: Desc)], type: BTree, name: "live_streams_leaderboards_excludes:creator_id:desc_btree")
+  @@index([leaderboardId(sort: Asc)], type: BTree, name: "live_streams_leaderboards_excludes:leaderboard_id:asc_btree")
+  @@index([leaderboardId(sort: Desc)], type: BTree, name: "live_streams_leaderboards_excludes:leaderboard_id:desc_btree")
+  @@map("live_streams_leaderboards_excludes")
+}

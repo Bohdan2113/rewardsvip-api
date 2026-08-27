@@ -1,0 +1,41 @@
+enum InventoryItemSource {
+  ADMIN
+  STORE
+  RAFFLE
+  LOOTBOX
+}
+
+model InventoryItem {
+  id        String  @id @default(uuid()) @map("id") @db.Uuid()
+  isDeleted Boolean @default(false) @map("is_deleted")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  price  Decimal             @map("price")
+  source InventoryItemSource @map("source")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(references: [id], fields: [userId], onUpdate: Cascade, onDelete: Cascade)
+
+  storeProductId String       @map("store_product_id") @db.Uuid()
+  storeProduct   StoreProduct @relation(references: [id], fields: [storeProductId], onUpdate: Cascade, onDelete: Cascade)
+
+  storeRaffleId String?      @map("store_raffle_id") @db.Uuid()
+  storeRaffle   StoreRaffle? @relation(references: [id], fields: [storeRaffleId], onUpdate: Cascade, onDelete: Cascade)
+
+  orders             ProductOrder[]
+  transactions       Transaction[]
+  lootboxOpenHistory LootboxOpenHistory?
+
+  @@index([createdAt], type: BTree, name: "inventories_items:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "inventories_items:updated_at:btree")
+  @@index([isDeleted], type: BTree, name: "inventories_items:is_deleted:btree")
+  @@index([userId], type: BTree, name: "inventories_items:user_id:btree")
+  @@index([storeProductId], type: BTree, name: "inventories_items:store_product_id:btree")
+  @@index([price], type: BTree, name: "inventories_items:price:btree")
+  @@index([source], type: BTree, name: "inventories_items:source:btree")
+  @@index([storeRaffleId], type: BTree, name: "inventories_items:store_raffle_id:btree")
+  @@unique([storeRaffleId, userId])
+  @@map("inventories_items")
+}

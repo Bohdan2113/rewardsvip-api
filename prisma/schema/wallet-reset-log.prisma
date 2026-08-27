@@ -1,0 +1,17 @@
+model WalletResetLog {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  walletCount  Int     @map("wallet_count")
+  erasedTokens Decimal @default(0.0) @map("price") @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  walletCreatorSettingsId String                @map("wallet_creator_settings_id") @db.Uuid()
+  WalletCreatorSettings   WalletCreatorSettings @relation(fields: [walletCreatorSettingsId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([createdAt], type: BTree, name: "wallet_reset_log:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "wallet_reset_log:updated_at:btree")
+  @@index([walletCreatorSettingsId], type: BTree, name: "wallet_reset_log:wallet_creator_settings_id:btree")
+  @@map("wallet_reset_log")
+}

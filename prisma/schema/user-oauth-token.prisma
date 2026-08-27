@@ -1,0 +1,96 @@
+enum ProviderEnum {
+  LOCAL
+  KICK
+  GOOGLE
+  DISCORD
+  TWITCH
+  STEAM
+
+  STAKE
+  CLASH
+  GAMDOM
+  SHUFFLE
+  LOOTBOX
+  LUXDROP
+  PACKDRAW
+  CSGOEMPIRE
+  FLAGMAN
+  VAVADA
+  ROOBET
+  ROLLBIT
+  BC_GAME
+  RAINBET
+  CHIPS
+  THRILL
+  YEET
+  GOATED
+  FIVE_HUNDRED
+  MONKEY_TILT
+  BLOCKBET
+  JACKPOT_BET
+  GAMBA
+  CASES_GG
+  CSGO_ROLL
+  CSGOBIG
+  CSGOGEM
+  PACKRUSH
+  BETBOLT
+  CSGOLD
+  CSBATTLE
+  DUELGP
+  UPGRADER
+  CSGOWIN
+  GLITZ
+  RAZED
+
+  OTHER
+}
+
+model OAuthToken {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  provider ProviderEnum @map("provider")
+
+  accountId     String  @map("account_id") @db.Citext()
+  accountSlug   String? @map("account_slug") @db.Citext()
+  accountChatId String? @map("account_chat_id") @db.Citext()
+
+  isFaux     Boolean @default(false) @map("is_faux")
+  isVerified Boolean @default(false) @map("is_verified")
+
+  // Derived platform partner status (captured at OAuth login + sync). Separate
+  // from the admin-curated users.is_twitch_partner / is_kick_partner flags.
+  broadcasterType    String?  @map("broadcaster_type")
+  isChannelVerified  Boolean? @map("is_channel_verified")
+  isChannelAffiliate Boolean? @map("is_channel_affiliate")
+
+  streamOnline      Boolean @default(false) @map("stream_online")
+  streamSubscribers Int     @default(0) @map("stream_subscribers")
+
+  accessToken          String    @map("access_token")
+  accessTokenExpiresAt DateTime? @map("access_token_expires_at")
+
+  refreshToken          String    @map("refresh_token")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@id([provider, userId])
+  @@unique([provider, accountId])
+  @@unique([provider, accountSlug])
+  @@unique([accountId, accountSlug])
+  @@index([accountId], name: "users_oauth_tokens:account_id:btree")
+  @@index([accountSlug], name: "users_oauth_tokens:account_slug:btree")
+  @@index([accountChatId], name: "users_oauth_tokens:account_chat_id:btree")
+  @@index([provider], name: "users_oauth_tokens:provider:btree")
+  @@index([userId], name: "users_oauth_tokens:user_id:btree")
+  @@index([createdAt], type: BTree, name: "users_oauth_tokens:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "users_oauth_tokens:updated_at:btree")
+  @@index([accessTokenExpiresAt], type: BTree, name: "users_oauth_tokens:access_token_expires_at:btree")
+  @@index([refreshTokenExpiresAt], type: BTree, name: "users_oauth_tokens:refresh_token_expires_at:btree")
+  @@index([isFaux], type: BTree, name: "users_oauth_tokens:is_faux:btree")
+  @@index([isVerified], type: BTree, name: "users_oauth_tokens:is_verified:btree")
+  @@map("users_oauth_tokens")
+}

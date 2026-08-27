@@ -1,0 +1,26 @@
+enum SupportTicketCategoryDefault {
+  SUPPORT
+  REWARD
+}
+
+model SupportTicketCategory {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  name    String                        @map("name")
+  default SupportTicketCategoryDefault? @unique @map("default")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  creatorId String? @map("creator_id") @db.Uuid()
+  creator   User?   @relation("support_ticket_categories", fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  tickets SupportTicket[]
+
+  @@unique([name, creatorId])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "support_ticket_categories:name:gin")
+  @@index([createdAt], type: BTree, name: "support_ticket_categories:created_at:btree")
+  @@index([creatorId], type: BTree, name: "support_ticket_categories:creator_id:btree")
+  @@index([updatedAt], type: BTree, name: "support_ticket_categories:updated_at:btree")
+  @@map("support_ticket_categories")
+}

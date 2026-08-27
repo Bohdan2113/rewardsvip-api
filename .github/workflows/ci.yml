@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [stage]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, typecheck, build, audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # eslint runs the (non-type-checked) flat config, so it needs no build
+      # step. It fails on errors (prettier/formatting + anything not on the
+      # documented legacy `warn` backlog in eslint.config.mjs).
+      - name: Lint
+        run: npm run lint
+
+      # `nest build` runs the TypeScript compiler, so the build step is also the
+      # typecheck gate.
+      - name: Build (prisma generate + nest build)
+        run: npm run build
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  unit:
+    name: Unit tests (vitest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run prisma:generate
+
+      - name: Run vitest
+        run: npm test
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Scans the checked-out tree, not git history: history still contains
+      # exposed secrets pending rotation + purge (tracked in Asana S-1).
+      # Switch to a full `git log` scan once history is rewritten.
+      - name: Run gitleaks
+        run: >
+          docker run --rm -v "$PWD:/repo"
+          ghcr.io/gitleaks/gitleaks:v8.30.1
+          dir /repo -v --redact --no-banner

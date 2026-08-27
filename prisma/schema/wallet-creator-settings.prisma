@@ -1,0 +1,26 @@
+enum CronTask {
+  EVERY_WEEK
+  EVERY_1ST_DAY_OF_MONTH_AT_MIDNIGHT
+  EVERY_6_MONTHS
+  EVERY_YEAR
+}
+
+model WalletCreatorSettings {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  task CronTask @map("task")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  storeId  String           @unique @map("store_id") @db.Uuid()
+  store    Store            @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  resetLog WalletResetLog[]
+
+  @@unique([storeId, task])
+  @@index([task], type: BTree, name: "wallet_creator_settings:type:btree")
+  @@index([createdAt], type: BTree, name: "wallet_creator_settings:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "wallet_creator_settings:updated_at:btree")
+  @@index([storeId], type: BTree, name: "wallet_creator_settings:store_id:btree")
+  @@map("wallet_creator_settings")
+}

@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '10:00'
+      timezone: America/Toronto
+    open-pull-requests-limit: 5
+    reviewers:
+      - ArtReeX
+      - Rewards-Vip
+      - devops845
+      - viktor-devops-netizen
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '10:30'
+      timezone: America/Toronto
+    open-pull-requests-limit: 5
+    reviewers:
+      - devops845
+      - viktor-devops-netizen
+    commit-message:
+      prefix: ci

@@ -1,0 +1,1 @@
+export const SIGNED_URL_LIFETIME_SECONDS = 604800;

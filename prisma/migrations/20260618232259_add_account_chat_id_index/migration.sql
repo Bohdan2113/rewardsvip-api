@@ -1,0 +1,15 @@
+-- CreateIndex
+-- Indexes users_oauth_tokens.account_chat_id, which is filtered on every inbound
+-- Kick/Twitch chat message (LIVE_STREAMS_CHATS_*_QUEUE -> liveStream.findFirst by
+-- creator chat id). The missing index made that query a sequential scan, holding
+-- Prisma pool connections and starving the login transaction
+-- (Sentry PROD-REWARDS-VIP-API-1T and PROD-REWARDS-VIP-API-20).
+--
+-- PROD-SAFE APPLY: users_oauth_tokens is a hot table; a plain CREATE INDEX takes a
+-- write lock for the duration of the build. To avoid blocking writes during the
+-- incident, optionally pre-create the index CONCURRENTLY *before* running the deploy:
+--   CREATE INDEX CONCURRENTLY IF NOT EXISTS "users_oauth_tokens:account_chat_id:btree"
+--     ON "users_oauth_tokens"("account_chat_id");
+-- CONCURRENTLY cannot run inside Prisma's migration transaction, so it is offered as a
+-- manual step; the IF NOT EXISTS below makes this migration a no-op if already created.
+CREATE INDEX IF NOT EXISTS "users_oauth_tokens:account_chat_id:btree" ON "users_oauth_tokens"("account_chat_id");

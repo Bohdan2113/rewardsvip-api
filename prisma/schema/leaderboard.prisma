@@ -1,0 +1,66 @@
+enum LeaderboardStatus {
+  ACTIVE
+  PENDING
+  FINISHED
+}
+
+enum LeaderboardPeriod {
+  DAILY
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+
+model Leaderboard {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  startedAt DateTime          @map("started_at")
+  endedAt   DateTime          @map("ended_at")
+  period    LeaderboardPeriod @map("period")
+  status    LeaderboardStatus @default(PENDING) @map("status")
+
+  name  String   @map("name")
+  rules String[] @default([]) @map("rules")
+
+  providerId String         @map("provider_id") @db.Uuid()
+  provider   CasinoProvider @relation(fields: [providerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  isPrimary Boolean @default(false) @map("is_primary")
+
+  autoRecreate  Boolean @default(false) @map("auto_recreate")
+  maskUsernames Boolean @default(false) @map("mask_usernames")
+
+  positionsTotalCount  Int     @default(0) @map("positions_total_count")
+  positionsTotalWagers Decimal @default(0) @map("positions_total_wagers")
+
+  positionsTopCash     Decimal @map("positions_top_cash")
+  positionsSummaryCash Decimal @map("positions_summary_cash")
+
+  positionsTopPoints     Decimal @map("positions_top_points")
+  positionsSummaryPoints Decimal @map("positions_summary_points")
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  excludes      LeaderboardExclude[]
+  records       LeaderboardRecord[]
+  prizes        LeaderboardPrize[]
+  notifications Notification[]
+
+  @@index([createdAt], type: BTree, name: "leaderboards:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "leaderboards:updated_at:btree")
+  @@index([startedAt], type: BTree, name: "leaderboards:started_at:btree")
+  @@index([endedAt], type: BTree, name: "leaderboards:ended_at:btree")
+  @@index([creatorId], type: BTree, name: "leaderboards:creator_id:btree")
+  @@index([providerId], type: BTree, name: "leaderboards:provider_id:btree")
+  @@index([name], type: BTree, name: "leaderboards:name:btree")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "leaderboards:name:gin")
+  @@index([positionsTotalCount], type: BTree, name: "leaderboards:positions_total_count:btree")
+  @@index([positionsSummaryPoints], type: BTree, name: "leaderboards:positions_summary_points:btree")
+  @@index([positionsSummaryCash], type: BTree, name: "leaderboards:positions_summary_cash:btree")
+  @@index([isPrimary], type: BTree, name: "leaderboards:is_primary:btree")
+  @@map("leaderboards")
+}

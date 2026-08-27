@@ -1,0 +1,27 @@
+model CasinoConnection {
+  id     String  @id @default(uuid()) @map("id") @db.Uuid()
+  isFaux Boolean @default(false) @map("is_faux")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  providerId String         @map("provider_id") @db.Uuid()
+  provider   CasinoProvider @relation(fields: [providerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  apiUid   String? @map("api_uid")
+  apiToken String  @map("api_token")
+
+  refferalCode String @map("refferal_code") @db.Citext()
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([providerId, userId])
+  @@unique([providerId, refferalCode])
+  @@unique([providerId, apiUid, apiToken])
+  @@index([createdAt], type: BTree, name: "users_casino_connections:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "users_casino_connections:updated_at:btree")
+  @@index([userId], name: "users_casino_connections:user_id:btree")
+  @@index([providerId], name: "users_casino_connections:provider_id:btree")
+  @@map("users_casino_connections")
+}

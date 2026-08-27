@@ -1,0 +1,61 @@
+enum ChallengeStatus {
+  PENDING
+  IN_PROCESS
+  CAN_REWARD
+  COMPLETED
+  ARCHIVED
+  FAILED
+}
+
+enum CashRewardPaymentStatus {
+  PENDING
+  DECLINED
+  COMPLETED
+}
+
+model UserChallengeProgress {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  prizeAddress     String? @map("prize_address")
+  prizeTransaction String? @map("prize_transaction")
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at")
+  completedAt DateTime? @map("completed_at")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  status           ChallengeStatus                    @default(IN_PROCESS)
+  progressDuration Int                                @default(0) @map("progress_duration")
+  progressAmount   Decimal                            @default(0) @map("progress_amount")
+  proofLink        String?                            @map("proof_link")
+  proofImageKey    String?                            @map("proof_image_key")
+  statusPayment    CashRewardPaymentStatus @default(PENDING) @map("status_payment")
+
+  storeChallengeId String         @map("store_challenge_id") @db.Uuid()
+  storeChallenge   StoreChallenge @relation(fields: [storeChallengeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  supportTicketId String?        @unique @map("support_ticket_id") @db.Uuid()
+  supportTicket   SupportTicket? @relation(references: [id], fields: [supportTicketId], onUpdate: Cascade, onDelete: Cascade)
+
+  walletId String @map("wallet_id") @db.Uuid()
+  wallet   Wallet @relation(fields: [walletId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  rewardTransactions Transaction[]
+  notification       Notification[]
+
+  @@index([userId, status], type: BTree, name: "user_challenges:user_id_status:btree")
+  @@index([walletId], type: BTree, name: "user_challenges:wallet_id:btree")
+  @@index([status], type: BTree, name: "user_challenges:status:btree")
+  @@index([storeChallengeId], type: BTree, name: "user_challenges:store_challenge_id:btree")
+  @@index([progressDuration], type: BTree, name: "user_challenges:progress_duration:btree")
+  @@index([progressAmount], type: BTree, name: "user_challenges:progress_amount:btree")
+  @@index([completedAt], type: BTree, name: "user_challenges:completed_at:btree")
+  @@index([createdAt], type: BTree, name: "user_challenges:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "user_challenges:updated_at:btree")
+  @@index([statusPayment], type: BTree, name: "user_challenges:status_payment:btree")
+  @@index([userId, status, createdAt], type: BTree, name: "user_challenges:user_id_status_created_at:btree")
+  @@index([storeChallengeId, userId, status], type: BTree, name: "user_challenges:store_challenge_id_user_id_status:btree")
+  @@map("user_challenges")
+}

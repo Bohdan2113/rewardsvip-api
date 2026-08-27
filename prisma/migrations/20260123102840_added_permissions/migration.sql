@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "AdminPermission" ADD VALUE 'CONNECTIONS_MANAGEMENT';
+
+-- AlterEnum
+ALTER TYPE "StaffPermission" ADD VALUE 'CONNECTIONS_MANAGEMENT';

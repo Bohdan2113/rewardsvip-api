@@ -1,0 +1,30 @@
+model LootboxIdentity {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  isLastVersion Boolean @default(true) @map("is_last_version")
+
+  lootboxId String  @map("lootbox_id") @db.Uuid()
+  lootbox   Lootbox @relation(fields: [lootboxId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  lootboxVersion Int     @default(1) @map("lootbox_version")
+  lootboxPrice   Decimal @map("lootbox_price")
+
+  items         LootboxItem[]
+  openHistories LootboxOpenHistory[]
+
+  @@id([lootboxId, lootboxVersion])
+  @@index([createdAt(sort: Asc)], type: BTree, name: "lootbox_identities:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "lootbox_identities:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "lootbox_identities:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "lootbox_identities:updated_at:desc_btree")
+  @@index([isLastVersion(sort: Asc)], type: BTree, name: "lootbox_identities:is_last_version:asc_btree")
+  @@index([isLastVersion(sort: Desc)], type: BTree, name: "lootbox_identities:is_last_version:desc_btree")
+  @@index([lootboxId(sort: Asc)], type: BTree, name: "lootbox_identities:lootbox_id:asc_btree")
+  @@index([lootboxId(sort: Desc)], type: BTree, name: "lootbox_identities:lootbox_id:desc_btree")
+  @@index([lootboxVersion(sort: Asc)], type: BTree, name: "lootbox_identities:lootbox_version:asc_btree")
+  @@index([lootboxVersion(sort: Desc)], type: BTree, name: "lootbox_identities:lootbox_version:desc_btree")
+  @@index([lootboxPrice(sort: Asc)], type: BTree, name: "lootbox_identities:lootbox_price:asc_btree")
+  @@index([lootboxPrice(sort: Desc)], type: BTree, name: "lootbox_identities:lootbox_price:desc_btree")
+  @@map("lootbox_identities")
+}

@@ -1,0 +1,26 @@
+model Subscription {
+  id    String @id @default(uuid()) @map("id") @db.Uuid()
+  order Int    @map("order")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  subscriberId String @map("subscriber_id") @db.Uuid()
+  subscriber   User   @relation("subscriber", fields: [subscriberId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  subscribedToId String @map("subscribed_to_id") @db.Uuid()
+  subscribedTo   User   @relation("subscribed_to", fields: [subscribedToId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  notes         UserNote[]
+  referrals     SubscriptionReferral[]
+  statistic     SubscriptionStatistic?
+  notifications Notification[]
+
+  @@unique([subscriberId, subscribedToId])
+  @@index([order], type: BTree, name: "subscriptions:order:btree")
+  @@index([createdAt], type: BTree, name: "subscriptions:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "subscriptions:updated_at:btree")
+  @@index([subscriberId], type: BTree, name: "subscriptions:subscriber_id:btree")
+  @@index([subscribedToId], type: BTree, name: "subscriptions:subscriber_to_id:btree")
+  @@map("subscriptions")
+}

@@ -1,0 +1,42 @@
+enum LiveStreamCategory {
+  SLOTS
+  CASES
+}
+
+model LiveStreamSettings {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  creatorId String? @unique @map("creator_id") @db.Uuid()
+  creator   User?   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  title      String?              @map("title")
+  primary    LiveStreamProvider   @default(KICK) @map("primary")
+  categories LiveStreamCategory[] @default([SLOTS, CASES]) @map("categories")
+
+  isUnifiedChat    Boolean @default(true) @map("is_unified_chat")
+  isAutoEarning    Boolean @default(true) @map("is_auto_earning")
+  isNativePlayer   Boolean @default(true) @map("is_native_player")
+  isRewardsOverlay Boolean @default(true) @map("is_rewards_overlay")
+
+  firstBannerLinkUrl  String? @map("first_banner_link_url")
+  firstBannerImageUrl String? @map("first_banner_image_url")
+
+  secondBannerLinkUrl  String? @map("second_banner_link_url")
+  secondBannerImageUrl String? @map("second_banner_image_url")
+
+  liveStreams LiveStream[]
+
+  @@index([createdAt(sort: Asc)], type: BTree, name: "live_streams_settings:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "live_streams_settings:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "live_streams_settings:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "live_streams_settings:updated_at:desc_btree")
+  @@index([creatorId(sort: Asc)], type: BTree, name: "live_streams_settings:creator_id:asc_btree")
+  @@index([creatorId(sort: Desc)], type: BTree, name: "live_streams_settings:creator_id:desc_btree")
+  @@index([primary(sort: Asc)], type: BTree, name: "live_streams_settings:primary:asc_btree")
+  @@index([primary(sort: Desc)], type: BTree, name: "live_streams_settings:primary:desc_btree")
+  @@index([categories(ops: ArrayOps)], type: Gin, name: "live_streams_settings:categories:gin")
+  @@map("live_streams_settings")
+}

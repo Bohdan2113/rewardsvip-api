@@ -1,0 +1,9 @@
+export const OAuthErrorCodes = {
+  TOKEN_NOT_FOUND: 'OAUTH_TOKEN_NOT_FOUND',
+  REFRESHER_EXPIRED: 'OAUTH_REFRESHER_EXPIRED',
+  CANT_CREATE_APP_TOKEN: 'OAUTH_CANT_CREATE_APP_TOKEN',
+  EMAIL_MUST_BE_SET: 'OAUTH_EMAIL_MUST_BE_SET',
+  PASSWORD_MUST_BE_SET: 'OAUTH_PASSWORD_MUST_BE_SET',
+} as const;
+
+export type SystemErrorCode = (typeof OAuthErrorCodes)[keyof typeof OAuthErrorCodes];

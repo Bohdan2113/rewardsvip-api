@@ -1,0 +1,32 @@
+enum StoreCategoryDefault {
+  CAPS
+  CLOTHES
+  PROMOCODES
+}
+
+model StoreCategory {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  name    String                @map("name")
+  slug    String                @map("slug")
+  default StoreCategoryDefault? @unique @map("default")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  storeId String? @map("store_id") @db.Uuid()
+  store   Store?  @relation(fields: [storeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  products StoreProduct[]
+
+  @@unique([storeId, slug])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "store_category:product_name:gin")
+  @@index([slug(ops: raw("gin_trgm_ops"))], type: Gin, name: "store_category:slug:gin")
+  @@index([slug(sort: Asc)], type: BTree, name: "store_category:slug:asc_btree")
+  @@index([slug(sort: Desc)], type: BTree, name: "store_category:slug:desc_btree")
+  @@index([createdAt(sort: Asc)], type: BTree, name: "store_category:created_at:asc_btree")
+  @@index([createdAt(sort: Desc)], type: BTree, name: "store_category:created_at:desc_btree")
+  @@index([updatedAt(sort: Asc)], type: BTree, name: "store_category:updated_at:asc_btree")
+  @@index([updatedAt(sort: Desc)], type: BTree, name: "store_category:updated_at:desc_btree")
+  @@map("store_category")
+}

@@ -1,0 +1,27 @@
+model UserNote {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  note String   @map("note")
+  tags String[] @map("tags")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  staffId String? @map("staff_id") @db.Uuid()
+  staff   Staff?  @relation(references: [id], fields: [staffId], onUpdate: Cascade, onDelete: SetNull)
+
+  subscriptionId String?       @map("subscription_id") @db.Uuid()
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([userId], type: BTree, name: "users_notes:user_id:btree")
+  @@index([staffId], type: BTree, name: "users_notes:staff_id:btree")
+  @@index([subscriptionId], type: BTree, name: "users_notes:subscription_id:btree")
+  @@index([createdAt], type: BTree, name: "users_notes:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "users_notes:updated_at:btree")
+  @@index([note(ops: raw("gin_trgm_ops"))], type: Gin, name: "users_notes:note:gin")
+  @@index([tags(ops: ArrayOps)], type: Gin, name: "users_notes:tags:gin")
+  @@map("users_notes")
+}

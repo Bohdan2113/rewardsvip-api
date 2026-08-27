@@ -1,0 +1,21 @@
+model ChallengeChainChallenge {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  chainId     String         @map("chain_id") @db.Uuid()
+  chain       ChallengeChain @relation("chain", fields: [chainId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  challengeId String         @map("challenge_id") @db.Uuid()
+  challenge   StoreChallenge @relation("challenge", fields: [challengeId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  order Int @default(0) @map("order")
+
+  @@unique([chainId, challengeId])
+  @@index([order], type: BTree, name: "challenge_chain_challenges:order:btree")
+  @@index([chainId], type: BTree, name: "challenge_chain_challenges:chainId:btree")
+  @@index([challengeId], type: BTree, name: "challenge_chain_challenges:challengeId:btree")
+  @@index([createdAt], type: BTree, name: "challenge_chain_challenges:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "challenge_chain_challenges:updated_at:btree")
+  @@map("challenge_chain_challenges")
+}

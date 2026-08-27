@@ -1,0 +1,33 @@
+model UserSession {
+  id        String  @id @default(uuid()) @map("id") @db.Uuid()
+  sessionId String? @map("session_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  isNew     Boolean @default(true) @map("is_new")
+  isDeleted Boolean @default(false) @map("is_deleted")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  ip      String @map("ip")
+  country String @map("country")
+  city    String @map("city")
+  ua      String @map("ua")
+  browser String @map("browser")
+  engine  String @map("engine")
+  os      String @map("os")
+  device  String @map("device")
+  cpu     String @map("cpu")
+
+  group       String @default(uuid()) @map("group") @db.Uuid()
+  fingerprint String @map("fingerprint")
+
+  @@unique([userId, fingerprint])
+  @@index([createdAt], type: BTree, name: "users_sessions:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "users_sessions:updated_at:btree")
+  @@index([userId], type: BTree, name: "users_sessions:user_id:btree")
+  @@index([isDeleted], type: BTree, name: "users_sessions:is_deleted:btree")
+  @@map("users_sessions")
+}

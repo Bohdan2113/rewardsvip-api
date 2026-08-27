@@ -1,0 +1,45 @@
+enum CasinoProviderStatus {
+  OPERATIONAL
+  DEGRADED
+}
+
+enum CasinoProviderTypeEnum {
+  CASINO
+  CASES
+}
+
+model CasinoProvider {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  name                  String                 @map("name") @db.Citext()
+  status                CasinoProviderStatus   @default(OPERATIONAL) @map("status")
+  default               String                 @unique @map("provider") @db.Citext()
+  experienceCoefficient Decimal                @default(1) @map("experience_coefficient") @db.Decimal(6, 4)
+  wagerCoefficient      Decimal                @default(1) @map("wager_coefficient") @db.Decimal(6, 4)
+  providerImage         String?                @map("provider_image")
+  isIntegrated          Boolean?               @default(false) @map("is_integrated")
+  isDisabled            Boolean                @default(false) @map("is_disabled")
+  type                  CasinoProviderTypeEnum @default(CASINO) @map("type")
+  shortCode             String?                @map("short_code")
+  platformUrl           String?                @map("platform_url")
+
+  challengeProvider     ChallengeProvider?
+  leaderboards          Leaderboard[]
+  leaderboardRecords    LeaderboardRecord[]
+  casinoConnections     CasinoConnection[]
+  casinoWagers          CasinoWager[]
+  subscriptionReferrals SubscriptionReferral[]
+  leaderboardExcludes   LeaderboardExclude[]
+  casinoReferrals       CasinoReferral[]
+
+  @@index([createdAt], type: BTree, name: "casino_providers:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "casino_providers:updated_at:btree")
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "casino_providers:name:gin_trgm")
+  @@index([shortCode(ops: raw("gin_trgm_ops"))], type: Gin, name: "casino_providers:short_code:gin_trgm")
+  @@index([type], name: "casino_providers:type:btree")
+  @@index([default], name: "casino_providers:default:btree")
+  @@map("casino_providers")
+}

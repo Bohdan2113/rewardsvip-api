@@ -1,0 +1,21 @@
+model OfferPlatform {
+  id          String @id @default(uuid()) @map("id") @db.Uuid()
+  name        String @map("name")
+  platformIco String @map("platform_ico")
+  platformUrl String @map("platform_url")
+
+  creator   User?   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+  creatorId String? @map("creator_id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  // offers OfferExclusive[]
+
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, name: "offer_platforms:name:gin_trgm")
+  @@index([creatorId], type: BTree, name: "offer_platforms:creator_id:btree")
+  @@index([name], type: BTree, name: "offer_platforms:name:btree")
+  @@index([createdAt], type: BTree, name: "offer_platforms:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "offer_platforms:updated_at:btree")
+  @@map("offer_platforms")
+}

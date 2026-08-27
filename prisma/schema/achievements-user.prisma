@@ -1,0 +1,22 @@
+model UserAchievement {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  count     Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  achievementId String      @map("achievement_id") @db.Uuid()
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  @@unique([achievementId, userId])
+  @@index([achievementId], type: BTree, name: "user-achievements:achievement_id:btree")
+  @@index([userId], type: BTree, name: "user-achievements:user_id:btree")
+  @@index([createdAt], type: BTree, name: "user-achievements:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "user-achievements:updated_at:btree")
+  @@index([userId, createdAt], type: BTree, name: "user_achievements:user_id_created_at:btree")
+  @@index([achievementId, userId, createdAt], type: BTree, name: "user_achievements:achievement_id_user_id_created_at:btree")
+  @@map("user_achievements")
+}

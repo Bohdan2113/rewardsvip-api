@@ -1,0 +1,31 @@
+model CasinoReferral {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  casinoId       String? @map("casino_id") @db.Citext()
+  casinoUsername String  @map("casino_username") @db.Citext()
+
+  providerId String         @map("provider_id") @db.Uuid()
+  provider   CasinoProvider @relation(fields: [providerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  userId String? @map("user_id") @db.Uuid()
+  user   User?   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  casinoWagers         CasinoWager[]
+  leaderboardRecords   LeaderboardRecord[]
+  leaderboardExcludes  LeaderboardExclude[]
+  subscriptionReferral SubscriptionReferral?
+
+  @@unique([providerId, userId])
+  @@unique([providerId, casinoId])
+  @@unique([providerId, casinoUsername])
+  @@unique([providerId, casinoId, casinoUsername])
+  @@index([createdAt], type: BTree, name: "casino_referrals:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "casino_referrals:updated_at:btree")
+  @@index([providerId], type: BTree, name: "casino_referrals:provider_id:btree")
+  @@index([casinoId], type: BTree, name: "casino_referrals:casino_id:btree")
+  @@index([casinoUsername], type: BTree, name: "casino_referrals:casino_username:btree")
+  @@map("casino_referrals")
+}

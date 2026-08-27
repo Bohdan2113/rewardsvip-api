@@ -1,0 +1,74 @@
+enum OrderStatus {
+  PENDING
+  PROCESS
+  SHIPPED
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderIncome {
+  STORE
+  RAFFLE
+  CASE
+}
+
+enum OrderDeliveryMethod {
+  COURIER
+  PICKUP
+  POST
+}
+
+model ProductOrder {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  status OrderStatus @default(PENDING)
+  income OrderIncome @default(STORE) @map("income")
+
+  quantity Int @default(1) @map("quantity")
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(fields: [userId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  productId String       @map("product_id") @db.Uuid()
+  product   StoreProduct @relation(fields: [productId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  inventoryItemId String        @map("inventory_item_id") @db.Uuid()
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  supportTicketId String        @unique @map("support_ticket_id") @db.Uuid()
+  supportTicket   SupportTicket @relation(references: [id], fields: [supportTicketId], onUpdate: Cascade, onDelete: Cascade)
+
+  deliveryMethod         OrderDeliveryMethod? @map("delivery_method")
+  deliveryTimeFrom       DateTime?            @map("delivery_date_from")
+  deliveryTimeTo         DateTime?            @map("delivery_date_to")
+  deliveryTrackingNumber String?              @map("delivery_tracking_number")
+
+  recipientName           String  @map("recipient_name")
+  recipientEmail          String  @map("recipient_email")
+  recipientPhone          String  @map("recipient_phone")
+  recipientCountryCode    String? @map("recipient_country_code")
+  recipientCity           String? @map("recipient_city")
+  recipientPostalCode     String? @map("recipient_postal_code")
+  recipientAddressLineOne String? @map("recipient_address_line_one")
+  recipientAddressLineTwo String? @map("recipient_address_line_two")
+  recipientPublicComment  String? @map("recipient_public_comment")
+  creatorPrivateComment   String? @map("creator_private_comment")
+  creatorPublicComment    String? @map("creator_public_comment")
+
+  notification Notification?
+  transactions Transaction[]
+
+  @@index([status], type: BTree, name: "product-order:status:btree")
+  @@index([userId, status], type: BTree, name: "product-order:user_id_status:btree")
+  @@index([productId], type: BTree, name: "product-order:product_id:btree")
+  @@index([userId], type: BTree, name: "product-order:user_id:btree")
+  @@index([supportTicketId], type: BTree, name: "product-order:support_ticket_id:btree")
+  @@index([inventoryItemId], type: BTree, name: "product-order:inventory_item_id:btree")
+  @@index([income], type: BTree, name: "product-order:income:btree")
+  @@index([createdAt], type: BTree, name: "product-order:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "product-order:updated_at:btree")
+  @@map("product-order")
+}

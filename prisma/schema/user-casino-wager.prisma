@@ -1,0 +1,31 @@
+model CasinoWager {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+
+  wagered    Decimal @map("wagered")
+  wageredRaw Decimal @map("wagered_raw")
+
+  casinoUsername String @map("casino_username") @db.Citext()
+
+  creatorId String @map("creator_id") @db.Uuid()
+  creator   User   @relation(fields: [creatorId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  providerId String         @map("provider_id") @db.Uuid()
+  provider   CasinoProvider @relation(fields: [providerId], references: [id], onUpdate: Cascade, onDelete: Cascade)
+
+  transaction Transaction?
+  referral    CasinoReferral @relation(fields: [providerId, casinoUsername], references: [providerId, casinoUsername], onUpdate: Cascade, onDelete: Cascade)
+
+  @@index([createdAt], type: BTree, name: "users_casino_wagers:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "users_casino_wagers:updated_at:btree")
+  @@index([providerId], name: "users_casino_wagers:provider_id:btree")
+  @@index([wagered], name: "users_casino_wagers:wagered:btree")
+  @@index([creatorId], name: "users_casino_wagers:creator_id:btree")
+  @@index([casinoUsername], name: "users_casino_wagers:casino_username:btree")
+  @@index([providerId, creatorId], name: "users_casino_wagers:provider_creator_id:btree")
+  @@index([providerId, casinoUsername], name: "users_casino_wagers:provider_casino_username:btree")
+  @@index([creatorId, providerId, casinoUsername], name: "users_casino_wagers:creator_id_provider_casino_username:btree")
+  @@map("users_casino_wagers")
+}

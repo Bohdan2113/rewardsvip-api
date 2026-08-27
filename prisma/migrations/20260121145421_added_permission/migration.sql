@@ -1,0 +1,5 @@
+-- AlterEnum
+ALTER TYPE "AdminPermission" ADD VALUE 'WAGERS_MANAGEMENT';
+
+-- AlterEnum
+ALTER TYPE "StaffPermission" ADD VALUE 'WAGERS_MANAGEMENT';

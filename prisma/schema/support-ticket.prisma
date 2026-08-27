@@ -1,0 +1,63 @@
+enum SupportTicketStatus {
+  OPENED
+  REOPENED
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum SupportTicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum SupportTicketType {
+  GLOBAL
+  CREATOR
+}
+
+model SupportTicket {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  title    String                @map("title")
+  type     SupportTicketType     @map("type")
+  status   SupportTicketStatus   @default(OPENED) @map("status")
+  priority SupportTicketPriority @default(LOW) @map("priority")
+  notes    String[]              @default([]) @map("notes")
+
+  creatorId String? @map("creator_id") @db.Uuid()
+  creator   User?   @relation(references: [id], fields: [creatorId], name: "support_tickets_creator", onUpdate: Cascade, onDelete: Cascade)
+
+  assignedStaffId String? @map("assigned_staff_id") @db.Uuid()
+  assignedStaff   Staff?  @relation(references: [id], fields: [assignedStaffId], name: "support_tickets_assigned", onUpdate: Cascade, onDelete: SetNull)
+
+  assignedAdminId String? @map("assigned_admin_id") @db.Uuid()
+  assignedAdmin   User?   @relation(references: [id], fields: [assignedAdminId], name: "support_tickets_admin_assigned", onUpdate: Cascade, onDelete: SetNull)
+
+  userId String @map("user_id") @db.Uuid()
+  user   User   @relation(references: [id], fields: [userId], name: "support_tickets_user", onUpdate: Cascade, onDelete: Cascade)
+
+  categoryId String?                @map("category_id") @db.Uuid()
+  category   SupportTicketCategory? @relation(references: [id], fields: [categoryId], onUpdate: Cascade, onDelete: SetNull)
+
+  productOrder                ProductOrder?
+  messages                    SupportTicketMessage[]
+  challengeProgress           UserChallengeProgress?
+  leaderboardRecord           LeaderboardRecord?
+  liveStreamLeaderboardRecord LiveStreamLeaderboardRecord?
+
+  @@index([createdAt], type: BTree, name: "support_tickets:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "support_tickets:updated_at:btree")
+  @@index([userId], type: BTree, name: "support_tickets:user_id:btree")
+  @@index([creatorId], type: BTree, name: "support_tickets:creator_id:btree")
+  @@index([assignedStaffId], type: BTree, name: "support_tickets:assigned_staff_id:btree")
+  @@index([title], type: BTree, name: "support_tickets:title:btree")
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, name: "support_tickets:title:gin")
+  @@index([type], type: BTree, name: "support_tickets:type:btree")
+  @@index([status], type: BTree, name: "support_tickets:status:btree")
+  @@index([priority], type: BTree, name: "support_tickets:priority:btree")
+  @@map("support_tickets")
+}

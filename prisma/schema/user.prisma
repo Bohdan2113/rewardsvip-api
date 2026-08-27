@@ -1,0 +1,165 @@
+enum UserRole {
+  USER
+  ADMIN
+  CREATOR
+}
+
+enum UserApprove {
+  APPROVED
+  REJECTED
+}
+
+enum UserReference {
+  EXTERNAL_MANUAL
+  CREATOR_DIRECT
+  SITE_DIRECT
+}
+
+enum AdminPermission {
+  LIVE_STREAMS_MANAGEMENT
+  LEADERBOARDS_MANAGEMENT
+  CONNECTIONS_MANAGEMENT
+  INVENTORIES_MANAGEMENT
+  DASHBOARDS_MANAGEMENT
+  CHALLENGES_MANAGAMENT
+  LOOTBOXES_MANAGEMENT
+  CREATORS_MANAGEMENT
+  RAFFLES_MANAGEMENT
+  TICKETS_MANAGEMENT
+  WALLETS_MANAGEMENT
+  CASINOS_MANAGEMENT
+  WAGERS_MANAGEMENT
+  STORES_MANAGEMENT
+  ORDERS_MANAGEMENT
+  EVENTS_MANAGEMENT
+  OFFERS_MANAGEMENT
+  ADMINS_MANAGEMENT
+  USERS_MANAGEMENT
+  FAQS_MANAGEMENT
+}
+
+model User {
+  id String @id @default(uuid()) @map("id") @db.Uuid()
+
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
+  lastLoginAt    DateTime  @default(now()) @map("last_login_at")
+  adminGrantedAt DateTime? @map("admin_granted_at")
+
+  reference      UserReference @default(SITE_DIRECT) @map("reference")
+  sessionVersion Int           @default(1) @map("session_version")
+
+  customDomain     String? @unique @map("custom_domain")
+  customDomainCFID String? @unique @map("custom_domain_cfid")
+
+  isKickPartner   Boolean @default(false) @map("is_kick_partner")
+  isTwitchPartner Boolean @default(false) @map("is_twitch_partner")
+  isCasinoPartner Boolean @default(false) @map("is_casino_partner")
+  isDeveloper     Boolean @default(false) @map("is_developer")
+  isApproved      Boolean @default(false) @map("is_approved")
+  isOnline        Boolean @default(false) @map("is_online")
+  isLive          Boolean @default(false) @map("is_live")
+  isFaux          Boolean @default(false) @map("is_faux")
+  isDeleted       Boolean @default(false) @map("is_deleted")
+
+  username  String  @map("username") @db.Citext()
+  avatarUrl String? @map("avatar_url")
+
+  password     String? @map("password")
+  passwordFaux String? @map("passwordFaux")
+
+  walletUsdtERC20 String? @map("wallet_usdt_erc_20")
+  walletUsdtTRC20 String? @map("wallet_usdt_trc_20")
+
+  twoFactorToptSecret   String?  @map("two_factor_topt_secret")
+  twoFactorToptBackups  String[] @default([]) @map("two_factor_topt_backups")
+  twoFactorToptEnabled  Boolean  @default(false) @map("two_factor_topt_enabled")
+  twoFactorEmailEnabled Boolean  @default(false) @map("two_factor_email_enabled")
+
+  email                 String? @map("email") @db.Citext()
+  emailVerified         Boolean @default(false) @map("email_verified")
+  policyAgreed          Boolean @default(false) @map("policy_aggreed")
+  onboardingCompleted   Boolean @default(false) @map("onboarding_completed")
+  multiAccountsDetected Boolean @default(false) @map("multi_accounts_detected")
+
+  experiencePoints Decimal @default(0) @map("experience_points")
+  experienceLevel  Int     @default(1) @map("experience_level")
+
+  subscribersExternalCount Int @default(0) @map("subscribers_external_count")
+
+  roles            UserRole[]        @map("roles")
+  adminPermissions AdminPermission[] @map("admin_permissions")
+
+  settings                               CreatorSettings?
+  sessions                               UserSession[]
+  exclusiveOffers                        OfferExclusive[]
+  offerPlatforms                         OfferPlatform[]
+  store                                  Store?
+  waitlist                               Waitlist[]
+  wallets                                Wallet[]
+  oauthTokens                            OAuthToken[]
+  casinoConnections                      CasinoConnection[]
+  subscriptions                          Subscription[]                 @relation("subscriber")
+  subscribers                            Subscription[]                 @relation("subscribed_to")
+  userChallengeProgress                  UserChallengeProgress[]
+  productOrders                          ProductOrder[]
+  eventsCreator                          Event[]
+  lootboxesCreator                       Lootbox[]
+  lootboxOpenHistories                   LootboxOpenHistory[]
+  raffleTickets                          RaffleTicket[]
+  raffleOwner                            StoreRaffle[]
+  supportTicketsSend                     SupportTicket[]                @relation(name: "support_tickets_user")
+  supportTicketsReceived                 SupportTicket[]                @relation(name: "support_tickets_creator")
+  supportTicketsAssigned                 SupportTicket[]                @relation(name: "support_tickets_admin_assigned")
+  supportTicketMessages                  SupportTicketMessage[]
+  notifications                          Notification[]                 @relation(name: "user_notifications")
+  streamNotifications                    Notification[]                 @relation(name: "stream_notifications")
+  staffsCreator                          Staff[]                        @relation(name: "staffs_creator")
+  staffsMember                           Staff[]                        @relation(name: "staffs_member")
+  leaderboards                           Leaderboard[]
+  casinoWagers                           CasinoWager[]
+  creatorAchievements                    Achievement[]                  @relation(name: "creator_achievements")
+  userAchievements                       UserAchievement[]
+  favoriteLootboxes                      LootboxFavorite[]
+  favoriteStoreProducts                  StoreProductFavorite[]
+  notes                                  UserNote[]
+  challengesMeta                         ChallengeMeta[]
+  userStatistic                          UserStatistic?
+  creatorStatistic                       CreatorStatistic?
+  casinoProviderProposes                 CasinoProviderPropose[]
+  supportTicketsCategories               SupportTicketCategory[]        @relation("support_ticket_categories")
+  faqs                                   Faq[]
+  inventoryItems                         InventoryItem[]
+  leaderboardExcludes                    LeaderboardExclude[]
+  liveStreams                            LiveStream[]
+  liveStreamWatches                      LiveStreamWatch[]
+  liveStreamMessages                     LiveStreamMessage[]
+  liveStreamMessagesAsCreator            LiveStreamMessage[]            @relation("live_stream_messages_as_creator")
+  streamerWatchPointsAsUser              LiveStreamUserLevel[]          @relation("live_streams_user_levels_user")
+  streamerWatchPointsAsCreator           LiveStreamUserLevel[]          @relation("live_streams_user_levels_creator")
+  liveStreamLeaderboardRecords           LiveStreamLeaderboardRecord[]
+  liveStreamBans                         LiveStreamBan[]
+  liveStreamSettings                     LiveStreamSettings?
+  liveStreamLeaderboards                 LiveStreamLeaderboard[]
+  liveStreamLeaderboardExcludes          LiveStreamLeaderboardExclude[] @relation("liveStreamLeaderboardExcludes")
+  liveStreamLeaderboardExcludesAsCreator LiveStreamLeaderboardExclude[] @relation("liveStreamLeaderboardExcludesAsCreator")
+  casinoReferrals                        CasinoReferral[]
+  cryptoAddresses                        UserCryptoAddress[]
+  notificationUnsubscribes               NotificationUnsubscribe[]
+
+  @@unique([username], where: raw("is_deleted = 'false'"))
+  @@unique([email], where: raw("is_deleted = 'false'"))
+  @@index([createdAt], type: BTree, name: "users:created_at:btree")
+  @@index([updatedAt], type: BTree, name: "users:updated_at:btree")
+  @@index([isOnline], type: BTree, name: "users:is_online:btree")
+  @@index([isApproved], type: BTree, name: "users:is_approved:btree")
+  @@index([isLive], type: BTree, name: "users:is_live:btree")
+  @@index([isFaux], type: BTree, name: "users:is_faux:btree")
+  @@index([isDeleted], type: BTree, name: "users:is_deleted:btree")
+  @@index([subscribersExternalCount], type: BTree, name: "users:subscriptions_external_count:btree")
+  @@index([username(ops: raw("gin_trgm_ops"))], type: Gin, name: "users:username:gin")
+  @@index([roles(ops: ArrayOps)], type: Gin, name: "users:roles:gin")
+  @@index([adminPermissions(ops: ArrayOps)], type: Gin, name: "users:admin_permissions:gin")
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin, name: "users:email:gin")
+  @@map("users")
+}
